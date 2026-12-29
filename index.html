@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Stock.io</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="./logoterang.png">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root[data-theme="light"]{
@@ -11,12 +12,14 @@
   --page:#2a68c8;--bg:#f6f8fc;--card:#fff;--tx:#14213d;--mut:#5d6b85;
   --line:#e2e8f2;--side:#2563c9;--hi:#2563c9;
   --sh:0 0 0 1px #d3ddef,0 6px 20px #1f4f9a2e;
+  --logo:url("./logoterang.png");
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
   --page:#0b1a38;--bg:#0e1b34;--card:#152544;--tx:#eef3fb;--mut:#9fb1d0;
   --line:#26395c;--side:#1a4796;--hi:#6fa4ff;
   --sh:0 0 0 1px #24385c,0 10px 26px #040b1880;
+  --logo:url("./logogelap.png");
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -39,7 +42,12 @@ header{
   display:grid;grid-template-columns:200px minmax(0,400px) 1fr;gap:18px;
   align-items:center;padding:16px 24px;background:var(--card);border-bottom:1px solid var(--line);
 }
-.brand{font-weight:700;font-size:20px;color:var(--hi);letter-spacing:-.02em;text-decoration:none}
+.brand{display:inline-flex;align-items:center;text-decoration:none}
+.logo{
+  display:inline-block;
+  background:var(--logo) center/contain no-repeat;
+  height:36px;aspect-ratio:1368/284;max-width:100%;
+}
 #hq{width:100%;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--tx);padding:10px 16px}
 #akun{justify-self:end;position:relative}
 summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;font-weight:600}
@@ -95,6 +103,7 @@ th{font-size:12px;color:var(--mut);font-weight:600}
   width:min(400px,100%);margin:6vh auto;background:var(--card);
   border:1px solid var(--line);padding:30px;border-radius:24px;box-shadow:var(--sh);text-align:center;
 }
+#login .logo{height:44px;margin:0 auto 6px}
 #login label{display:block;text-align:left;font-weight:600;margin-top:12px}
 #login input,#login button{width:100%;margin-top:6px}
 #le{color:#dc2626;font-size:12px;margin-top:8px;text-align:left}
@@ -110,7 +119,7 @@ footer{text-align:center;color:#fff;font-size:12px;padding:14px 0 4px}
 <body>
 <div class="frame">
   <header id="top" hidden>
-    <a class="brand" href="#dash">Stock.io</a>
+    <a class="brand" href="#dash" aria-label="Stock.io"><span class="logo"></span></a>
     <input id="hq" type="search" placeholder="Cari nomor resi">
     <details id="akun">
       <summary id="me">Admin ▾</summary>
@@ -137,9 +146,9 @@ footer{text-align:center;color:#fff;font-size:12px;padding:14px 0 4px}
       <p id="msg" role="status"></p>
 
       <form id="login">
-        <div class="brand" style="font-size:26px;margin-bottom:6px">Stock.io</div>
+        <div class="logo" role="img" aria-label="Stock.io"></div>
         <h1 id="lt" style="font-size:22px;margin:4px 0">Login</h1>
-        <p style="color:var(--mut);margin:0 0 10px">Cicil scan barang retur & rekonsiliasi surat jalan (J&T, SPX, GTL).</p>
+        <p style="color:var(--mut);margin:0 0 10px">Kelola penerimaan barang retur</p>
         <div class="row" style="margin-bottom:8px">
           <button type="button" id="lm-main" style="flex:1">Akun Utama</button>
           <button type="button" id="lm-sub" style="flex:1;background:var(--line);color:var(--tx)">Sub Akun</button>
@@ -164,8 +173,8 @@ footer{text-align:center;color:#fff;font-size:12px;padding:14px 0 4px}
           <h2>Penerimaan Baru & Cicil Scan</h2>
           <div id="exs">
             <button type="button" data-x="JNT">J&T <span class="ex-badge" data-badge="JNT" hidden></span></button>
-            <button type="button" data-x="SPX">SPX (Excel) <span class="ex-badge" data-badge="SPX" hidden></span></button>
-            <button type="button" data-x="GTL">GTL (PDF) <span class="ex-badge" data-badge="GTL" hidden></span></button>
+            <button type="button" data-x="SPX">SPX <span class="ex-badge" data-badge="SPX" hidden></span></button>
+            <button type="button" data-x="GTL">GTL <span class="ex-badge" data-badge="GTL" hidden></span></button>
           </div>
           <form class="c" id="batch-form">
             <div class="row">
@@ -187,7 +196,7 @@ footer{text-align:center;color:#fff;font-size:12px;padding:14px 0 4px}
             <p id="pv" style="color:var(--mut);font-size:12px"></p>
             <div class="row">
               <button type="submit" id="save-with-sj">Simpan batch (dengan surat jalan)</button>
-              <button type="button" id="save-cicil" style="background:#0f766e">Cicil scan dulu (tanpa surat jalan)</button>
+              <button type="button" id="save-cicil" style="background:#0f766e">Scan (tanpa surat jalan)</button>
             </div>
           </form>
           <div class="c">
@@ -499,7 +508,7 @@ const isBatchDone = (id, b) => {
 function renderExBadges() {
   const counts = { JNT: 0, SPX: 0, GTL: 0 };
   Object.entries(batches).forEach(([id, b]) => {
-    const x = String(b?.x || '').toUpperCase();
+    const x = String(b?.x || '').trim().toUpperCase();
     if (!(x in counts) || isBatchDone(id, b)) return;
     const st = batchStat(id, b);
     if (st.wait || st.miss.length || st.extra.length) counts[x] += 1;
