@@ -486,7 +486,8 @@
                     <img class="logo-img" data-logo alt="Stock.io">
                     <span class="logo-fallback" hidden style="display:block;font-weight:700;font-size:24px;color:var(--hi);margin-bottom:6px">Stock.io</span>
                     <h1 id="lt" style="font-size:22px;margin:4px 0">Login</h1>
-                    <p style="color:var(--mut);margin:0 0 10px">Scan Tanpa Surat Jalan</p>
+                    <p style="color:var(--mut);margin:0 0 10px">Cicil scan barang retur & rekonsiliasi surat jalan (J&T,
+                        SPX, GTL).</p>
                     <div class="row" style="margin-bottom:8px">
                         <button type="button" id="lm-main" style="flex:1">Akun Utama</button>
                         <button type="button" id="lm-sub" style="flex:1;background:var(--line);color:var(--tx)">Sub
@@ -511,7 +512,7 @@
                     </section>
 
                     <section id="home" hidden>
-                        <h2>Penerimaan Baru</h2>
+                        <h2>Penerimaan Baru & Cicil Scan</h2>
                         <div id="exs">
                             <button type="button" data-x="JNT">J&T <span class="ex-badge" data-badge="JNT"
                                     hidden></span></button>
@@ -537,11 +538,12 @@
                                 <label><input id="hd" type="checkbox" checked> Baris 1 judul</label>
                             </div>
                             <textarea id="bman" rows="5" style="margin-top:10px"
-                                placeholder="Opsional: tempel daftar resi surat jalan (satu per baris). Kosongkan jika ingin scan barang terlebih dahulu."></textarea>
+                                placeholder="Opsional: tempel daftar resi surat jalan (satu per baris). Kosongkan jika ingin cicil scan barang dulu."></textarea>
                             <p id="pv" style="color:var(--mut);font-size:12px"></p>
                             <div class="row">
                                 <button type="submit" id="save-with-sj">Simpan batch (dengan surat jalan)</button>
-                                <button type="button" id="save-cicil" style="background:#97b3e8">Scan Tanpa Surat Jalan</button>
+                                <button type="button" id="save-cicil" style="background:#0f766e">Cicil scan dulu (tanpa
+                                    surat jalan)</button>
                             </div>
                         </form>
                         <div class="c">
@@ -562,7 +564,7 @@
                         <div class="c" id="stat"></div>
                         <div class="c row">
                             <button type="button" id="struk">Unduh struk PDF</button>
-                            <button type="button" id="toggle-sj-panel" style="background:#6fe873">+ / Edit Surat
+                            <button type="button" id="toggle-sj-panel" style="background:#0f766e">+ / Edit Surat
                                 Jalan</button>
                             <button type="button" id="scan-del-btn" style="background:#dc2626">Hapus batch</button>
                             <button type="button" id="btn-back"
@@ -598,7 +600,9 @@
                     </section>
                     <section id="lap" hidden>
                         <h2>Laporan</h2>
-                        <div class="c" id="lap-body"></div>
+                        <div class="c">
+                            <table id="lap-body"></table>
+                        </div>
                     </section>
                     <section id="find" hidden>
                         <h2>Cari Resi</h2>
