@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Stock.io</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="icon" href="./logoterang.png">
+<link id="fav" rel="icon" href="./logoterang.png">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root[data-theme="light"]{
@@ -12,14 +12,12 @@
   --page:#2a68c8;--bg:#f6f8fc;--card:#fff;--tx:#14213d;--mut:#5d6b85;
   --line:#e2e8f2;--side:#2563c9;--hi:#2563c9;
   --sh:0 0 0 1px #d3ddef,0 6px 20px #1f4f9a2e;
-  --logo:url("./logoterang.png");
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
   --page:#0b1a38;--bg:#0e1b34;--card:#152544;--tx:#eef3fb;--mut:#9fb1d0;
   --line:#26395c;--side:#1a4796;--hi:#6fa4ff;
   --sh:0 0 0 1px #24385c,0 10px 26px #040b1880;
-  --logo:url("./logogelap.png");
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -42,12 +40,9 @@ header{
   display:grid;grid-template-columns:200px minmax(0,400px) 1fr;gap:18px;
   align-items:center;padding:16px 24px;background:var(--card);border-bottom:1px solid var(--line);
 }
-.brand{display:inline-flex;align-items:center;text-decoration:none}
-.logo{
-  display:inline-block;
-  background:var(--logo) center/contain no-repeat;
-  height:36px;aspect-ratio:1368/284;max-width:100%;
-}
+.brand{display:inline-flex;align-items:center;text-decoration:none;gap:8px;color:var(--hi);font-weight:700;font-size:20px}
+.logo-img{height:36px;max-width:180px;width:auto;object-fit:contain;display:block}
+#login .logo-img{height:44px;max-width:240px;margin:0 auto 6px}
 #hq{width:100%;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--tx);padding:10px 16px}
 #akun{justify-self:end;position:relative}
 summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;font-weight:600}
@@ -103,7 +98,6 @@ th{font-size:12px;color:var(--mut);font-weight:600}
   width:min(400px,100%);margin:6vh auto;background:var(--card);
   border:1px solid var(--line);padding:30px;border-radius:24px;box-shadow:var(--sh);text-align:center;
 }
-#login .logo{height:44px;margin:0 auto 6px}
 #login label{display:block;text-align:left;font-weight:600;margin-top:12px}
 #login input,#login button{width:100%;margin-top:6px}
 #le{color:#dc2626;font-size:12px;margin-top:8px;text-align:left}
@@ -119,7 +113,10 @@ footer{text-align:center;color:#fff;font-size:12px;padding:14px 0 4px}
 <body>
 <div class="frame">
   <header id="top" hidden>
-    <a class="brand" href="#dash" aria-label="Stock.io"><span class="logo"></span></a>
+    <a class="brand" href="#dash" aria-label="Stock.io">
+      <img class="logo-img" data-logo alt="Stock.io">
+      <span class="logo-fallback" hidden>Stock.io</span>
+    </a>
     <input id="hq" type="search" placeholder="Cari nomor resi">
     <details id="akun">
       <summary id="me">Admin ▾</summary>
@@ -146,9 +143,9 @@ footer{text-align:center;color:#fff;font-size:12px;padding:14px 0 4px}
       <p id="msg" role="status"></p>
 
       <form id="login">
-        <div class="logo" role="img" aria-label="Stock.io"></div>
+        <img class="logo-img" data-logo alt="Stock.io">
         <h1 id="lt" style="font-size:22px;margin:4px 0">Login</h1>
-        <p style="color:var(--mut);margin:0 0 10px">Kelola penerimaan barang retur</p>
+        <p style="color:var(--mut);margin:0 0 10px">Cicil scan barang retur & rekonsiliasi surat jalan (J&T, SPX, GTL).</p>
         <div class="row" style="margin-bottom:8px">
           <button type="button" id="lm-main" style="flex:1">Akun Utama</button>
           <button type="button" id="lm-sub" style="flex:1;background:var(--line);color:var(--tx)">Sub Akun</button>
@@ -173,8 +170,8 @@ footer{text-align:center;color:#fff;font-size:12px;padding:14px 0 4px}
           <h2>Penerimaan Baru & Cicil Scan</h2>
           <div id="exs">
             <button type="button" data-x="JNT">J&T <span class="ex-badge" data-badge="JNT" hidden></span></button>
-            <button type="button" data-x="SPX">SPX <span class="ex-badge" data-badge="SPX" hidden></span></button>
-            <button type="button" data-x="GTL">GTL <span class="ex-badge" data-badge="GTL" hidden></span></button>
+            <button type="button" data-x="SPX">SPX (Excel) <span class="ex-badge" data-badge="SPX" hidden></span></button>
+            <button type="button" data-x="GTL">GTL (PDF) <span class="ex-badge" data-badge="GTL" hidden></span></button>
           </div>
           <form class="c" id="batch-form">
             <div class="row">
@@ -196,7 +193,7 @@ footer{text-align:center;color:#fff;font-size:12px;padding:14px 0 4px}
             <p id="pv" style="color:var(--mut);font-size:12px"></p>
             <div class="row">
               <button type="submit" id="save-with-sj">Simpan batch (dengan surat jalan)</button>
-              <button type="button" id="save-cicil" style="background:#0f766e">Scan (tanpa surat jalan)</button>
+              <button type="button" id="save-cicil" style="background:#0f766e">Cicil scan dulu (tanpa surat jalan)</button>
             </div>
           </form>
           <div class="c">
@@ -263,6 +260,15 @@ footer{text-align:center;color:#fff;font-size:12px;padding:14px 0 4px}
               </select>
             </label>
           </div>
+          <div class="c">
+            <b>Sinkron Lintas PC (Cloud JSONBin - Opsional)</b>
+            <p style="color:var(--mut);font-size:12px;margin:4px 0 10px">Tanpa ini, data & sub akun hanya tersimpan di IndexedDB PC ini saja.</p>
+            <div class="row">
+              <input id="cloud-bin" placeholder="Bin ID (opsional)" style="flex:1;min-width:180px">
+              <input id="cloud-key" type="password" placeholder="X-Master-Key (opsional)" style="flex:1;min-width:200px">
+              <button type="button" id="cloud-save">Simpan & Tarik</button>
+            </div>
+          </div>
           <div class="c" id="acc">
             <b>Tambah Sub Akun Operasional</b>
             <form class="row" id="af" style="margin-top:8px">
@@ -297,6 +303,36 @@ const tokens = t => (String(t || '').toUpperCase().match(/[A-Z0-9-]*\d[A-Z0-9-]*
 let msgTimer;
 const say = t => { $('msg').textContent = t; clearTimeout(msgTimer); if (t) msgTimer = setTimeout(() => { $('msg').textContent = ''; }, 3500); };
 
+// Logo theme loader with fallback paths
+function isDarkMode() {
+  const t = document.documentElement.dataset.theme;
+  if (t === 'dark') return true;
+  if (t === 'light') return false;
+  return matchMedia?.('(prefers-color-scheme: dark)').matches;
+}
+function syncLogo() {
+  const dark = isDarkMode();
+  const candidates = dark
+    ? ['./logogelap.png', 'logogelap.png', './assets/logogelap.png', './logoterang.png']
+    : ['./logoterang.png', 'logoterang.png', './assets/logoterang.png', './logogelap.png'];
+  $('fav').href = candidates[0];
+  document.querySelectorAll('img[data-logo]').forEach(img => {
+    let idx = 0;
+    img.hidden = false;
+    img.onerror = () => {
+      idx += 1;
+      if (idx < candidates.length) img.src = candidates[idx];
+      else {
+        img.hidden = true;
+        const fb = img.parentElement?.querySelector('.logo-fallback');
+        if (fb) fb.hidden = false;
+      }
+    };
+    img.src = candidates[0];
+  });
+}
+
+// IndexedDB + BroadcastChannel wrapper
 const DB_NAME = 'stockio_clean_v1', STORE = 'records';
 const chan = 'BroadcastChannel' in window ? new BroadcastChannel('stockio_clean_sync') : null;
 const listeners = new Map();
@@ -328,6 +364,45 @@ function notifyCol(col) {
   if (set) readCol(col).then(docs => set.forEach(fn => fn({ docs }))).catch(() => {});
 }
 chan?.addEventListener('message', e => { if (e.data?.col) notifyCol(e.data.col); });
+
+// Optional Cloud Sync (JSONBin)
+let cloudCfg = { bin: '', key: '' };
+try { cloudCfg = JSON.parse(localStorage.stockio_cloud || '{"bin":"","key":""}'); } catch {}
+async function pushCloud() {
+  if (!cloudCfg.bin || !cloudCfg.key) return;
+  const payload = { users, batches, scans: allScans };
+  await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(cloudCfg.bin)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'X-Master-Key': cloudCfg.key },
+    body: JSON.stringify(payload)
+  }).catch(() => {});
+}
+async function pullCloud() {
+  if (!cloudCfg.bin || !cloudCfg.key) return false;
+  const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(cloudCfg.bin)}/latest`, {
+    headers: { 'X-Master-Key': cloudCfg.key }
+  });
+  if (!res.ok) throw new Error('Gagal tarik data cloud');
+  const data = (await res.json())?.record || {};
+  const cols = { users: data.users || {}, batches: data.batches || {}, scans: data.scans || [] };
+  const idb = await openIDB();
+  for (const [u, v] of Object.entries(cols.users)) {
+    const tx = idb.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).put({ key: 'users/' + u, col: 'users', id: u, data: clone(v) });
+  }
+  for (const [id, v] of Object.entries(cols.batches)) {
+    const tx = idb.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).put({ key: 'batches/' + id, col: 'batches', id, data: clone(v) });
+  }
+  for (const s of (Array.isArray(cols.scans) ? cols.scans : [])) {
+    if (!s?.id) continue;
+    const tx = idb.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).put({ key: 'scans/' + s.id, col: 'scans', id: s.id, data: clone(s) });
+  }
+  ['users', 'batches', 'scans'].forEach(notifyCol);
+  return true;
+}
+
 const db = {
   doc(path) {
     const [col, ...rest] = path.split('/');
@@ -349,7 +424,7 @@ const db = {
           tx.objectStore(STORE).put({ key: path, col, id, data: clone(data) });
           tx.oncomplete = res; tx.onerror = () => rej(tx.error);
         });
-        notifyCol(col); chan?.postMessage({ col });
+        notifyCol(col); chan?.postMessage({ col }); pushCloud();
       },
       async update(patch) {
         const curDoc = await this.get();
@@ -362,7 +437,7 @@ const db = {
           tx.objectStore(STORE).delete(path);
           tx.oncomplete = res; tx.onerror = () => rej(tx.error);
         });
-        notifyCol(col); chan?.postMessage({ col });
+        notifyCol(col); chan?.postMessage({ col }); pushCloud();
       }
     };
   },
@@ -386,6 +461,7 @@ const db = {
   }
 };
 
+// Auth PBKDF2
 let users = {}, me = null, sess = null, loginMode = 'MAIN';
 try { sess = sessionStorage.stockio_u || null; } catch {}
 const hex = a => [...new Uint8Array(a)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -425,6 +501,9 @@ $('login').onsubmit = async e => {
   const err = t => { $('le').textContent = t; $('le').hidden = false; };
   $('le').hidden = true;
   try {
+    if (!Object.keys(users).length && cloudCfg.bin && cloudCfg.key) {
+      await pullCloud().catch(() => {});
+    }
     if (!Object.keys(users).length) {
       if (loginMode === 'SUB') return err('Belum ada Admin Utama.');
       if (!/^[a-z0-9_]{3,20}$/.test(u)) return err('Username 3-20 huruf kecil/angka.');
@@ -462,10 +541,24 @@ $('users').onclick = async e => {
 function applyTheme(v) {
   if (v === 'light' || v === 'dark') { document.documentElement.dataset.theme = v; document.documentElement.style.colorScheme = v; }
   else { delete document.documentElement.dataset.theme; document.documentElement.style.colorScheme = ''; }
+  syncLogo();
 }
-try { $('theme').value = localStorage.stockio_theme || ''; applyTheme($('theme').value); } catch {}
+try { $('theme').value = localStorage.stockio_theme || ''; applyTheme($('theme').value); } catch { syncLogo(); }
 $('theme').onchange = () => { applyTheme($('theme').value); try { localStorage.stockio_theme = $('theme').value; } catch {} };
+matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (!document.documentElement.dataset.theme) syncLogo(); });
 
+$('cloud-bin').value = cloudCfg.bin || '';
+$('cloud-key').value = cloudCfg.key || '';
+$('cloud-save').onclick = async () => {
+  cloudCfg = { bin: $('cloud-bin').value.trim(), key: $('cloud-key').value.trim() };
+  try { localStorage.stockio_cloud = JSON.stringify(cloudCfg); } catch {}
+  try {
+    const ok = await pullCloud();
+    say(ok ? 'Data cloud tersinkron.' : 'Konfigurasi cloud disimpan.');
+  } catch (err) { say(err.message || 'Gagal sinkron cloud.'); }
+};
+
+// Navigation
 function showPage(id) {
   ['dash', 'home', 'scan', 'riw', 'lap', 'find', 'set'].forEach(p => { $(p).hidden = p !== id; });
   const map = { n0: 'dash', n4: 'home', n2: 'find', n7: 'riw', n6: 'lap', n3: 'set' };
@@ -483,8 +576,15 @@ $('hq').onkeydown = e => { if (e.key === 'Enter') { $('q').value = $('hq').value
 document.addEventListener('click', e => document.querySelectorAll('header details').forEach(d => { if (!d.contains(e.target) || e.target.tagName === 'BUTTON') d.open = false; }));
 
 const EX = { JNT: 'J&T', SPX: 'SPX', GTL: 'GTL' };
+const normEx = v => {
+  const s = String(v || '').trim().toUpperCase();
+  if (s === 'J&T' || s === 'JNT') return 'JNT';
+  if (s === 'SPX' || s === 'SHOPEE') return 'SPX';
+  if (s === 'GTL') return 'GTL';
+  return s;
+};
 let batches = {}, allScans = [], curBatchId = null, curScans = [], unsubCur = null, wb = null, armedDel = null;
-const batchName = b => `${EX[b.x] || b.x} ${String(b.arr || '').slice(0, 10)} · ${b.trip || '-'}`;
+const batchName = b => `${EX[normEx(b.x)] || b.x} ${String(b.arr || '').slice(0, 10)} · ${b.trip || '-'}`;
 function batchStat(id, b, sc = allScans) {
   const man = Array.isArray(b?.manifest) ? b.manifest : [];
   const manSet = new Set(man);
@@ -508,7 +608,7 @@ const isBatchDone = (id, b) => {
 function renderExBadges() {
   const counts = { JNT: 0, SPX: 0, GTL: 0 };
   Object.entries(batches).forEach(([id, b]) => {
-    const x = String(b?.x || '').trim().toUpperCase();
+    const x = normEx(b?.x);
     if (!(x in counts) || isBatchDone(id, b)) return;
     const st = batchStat(id, b);
     if (st.wait || st.miss.length || st.extra.length) counts[x] += 1;
@@ -521,9 +621,10 @@ function renderExBadges() {
 }
 
 function pickEx(x) {
-  $('bx').value = x;
-  document.querySelectorAll('#exs button').forEach(b => b.classList.toggle('on', b.dataset.x === x));
-  $('xl-box').hidden = (x === 'JNT');
+  const k = normEx(x);
+  $('bx').value = k;
+  document.querySelectorAll('#exs button').forEach(b => b.classList.toggle('on', normEx(b.dataset.x) === k));
+  $('xl-box').hidden = (k === 'JNT');
 }
 $('exs').onclick = e => { const x = e.target.closest('[data-x]')?.dataset.x; if (x) pickEx(x); };
 $('bx').onchange = () => pickEx($('bx').value);
@@ -580,7 +681,7 @@ $('file').onchange = async e => {
 $('barr').value = new Date().toLocaleString('sv-SE').slice(0, 16).replace(' ', 'T');
 
 async function createBatch(withManifest) {
-  const x = $('bx').value;
+  const x = normEx($('bx').value);
   const trip = $('btrip').value.trim() || '-';
   const arr = $('barr').value || new Date().toLocaleString('sv-SE').slice(0, 16).replace(' ', 'T');
   const manifest = withManifest ? [...new Set(tokens($('bman').value))] : [];
@@ -598,9 +699,9 @@ $('save-cicil').onclick = () => createBatch(false);
 
 $('lx').onchange = renderList;
 function renderList() {
-  const filterEx = $('lx').value;
+  const filterEx = normEx($('lx').value);
   const rows = Object.entries(batches)
-    .filter(([id, b]) => (!filterEx || b.x === filterEx) && !isBatchDone(id, b))
+    .filter(([id, b]) => (!filterEx || normEx(b.x) === filterEx) && !isBatchDone(id, b))
     .sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
   $('list').innerHTML = '<tr><th>Batch</th><th>Manifest</th><th>Status</th><th>Aksi</th></tr>' + (rows.map(([id, b]) => {
     const st = batchStat(id, b);
