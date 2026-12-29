@@ -1,712 +1,1077 @@
 <!doctype html>
 <html lang="id">
+
 <head>
-<meta charset="utf-8">
-<title>Stock.io</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link id="fav" rel="icon" href="./logoterang.png">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-:root[data-theme="light"]{
-  color-scheme:light;
-  --page:#2a68c8;--bg:#f6f8fc;--card:#fff;--tx:#14213d;--mut:#5d6b85;
-  --line:#e2e8f2;--side:#2563c9;--hi:#2563c9;
-  --sh:0 0 0 1px #d3ddef,0 6px 20px #1f4f9a2e;
-}
-:root[data-theme="dark"]{
-  color-scheme:dark;
-  --page:#0b1a38;--bg:#0e1b34;--card:#152544;--tx:#eef3fb;--mut:#9fb1d0;
-  --line:#26395c;--side:#1a4796;--hi:#6fa4ff;
-  --sh:0 0 0 1px #24385c,0 10px 26px #040b1880;
-}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{
-  margin:0;padding:20px 14px;font:14px/1.5 Poppins,sans-serif;color:var(--tx);
-  background:
-    linear-gradient(#ffffff10 1px,transparent 1px) 0 0/34px 34px,
-    linear-gradient(90deg,#ffffff10 1px,transparent 1px) 0 0/34px 34px,
-    linear-gradient(145deg,#7fb0ff30,transparent 50%,#00000059),
-    color-mix(in srgb,var(--page) 55%,#000);
-  min-height:100vh;
-}
-.frame{max-width:1180px;margin:0 auto}
-.frame:has(#top:not([hidden])){
-  background:var(--bg);border-radius:32px;overflow:clip;
-  box-shadow:0 24px 60px #0b1a3855;display:flex;flex-direction:column;
-  min-height:calc(100vh - 80px);
-}
-header{
-  display:grid;grid-template-columns:200px minmax(0,400px) 1fr;gap:18px;
-  align-items:center;padding:16px 24px;background:var(--card);border-bottom:1px solid var(--line);
-}
-.brand{display:inline-flex;align-items:center;text-decoration:none;gap:8px;color:var(--hi);font-weight:700;font-size:20px}
-.logo-img{height:36px;max-width:180px;width:auto;object-fit:contain;display:block}
-#login .logo-img{height:44px;max-width:240px;margin:0 auto 6px}
-#hq{width:100%;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--tx);padding:10px 16px}
-#akun{justify-self:end;position:relative}
-summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;font-weight:600}
-summary::-webkit-details-marker{display:none}
-#akun>div{
-  position:absolute;right:0;top:115%;min-width:170px;background:var(--card);
-  border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:var(--sh);z-index:20;
-}
-#akun>div button{display:block;width:100%;text-align:left;background:transparent;color:var(--tx)}
-#shell{display:flex;flex:1}
-#nav:not([hidden]){
-  flex:0 0 220px;display:flex;flex-direction:column;gap:4px;
-  background:var(--side);padding:24px 14px;border-top-right-radius:48px;
-}
-#nav button{background:transparent;text-align:left;padding:11px 14px;color:#fff;border-radius:10px}
-#nav button:hover,#nav button.on{background:#ffffff26}
-#nav #n1{background:#fff;color:#1d4fa8;border-radius:999px;text-align:center;font-weight:600;margin-bottom:14px}
-#store{margin-top:auto;color:#fff;font-size:12px;padding:20px 8px 0}
-#store progress{width:100%;height:6px;accent-color:#fff}
-main{flex:1;min-width:0;padding:18px 24px 28px}
-#msg:empty{display:none}
-#msg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin-bottom:12px;font-weight:600}
-input,select,textarea,button{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
-textarea{width:100%}
-button{background:var(--side);color:#fff;border:0;cursor:pointer}
-h2{color:var(--hi);margin:4px 0 14px}
-.c{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:16px;margin-bottom:14px;overflow-x:auto}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.badge-wait{display:inline-flex;align-items:center;gap:6px;background:#fef3c7;color:#92400e;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
-.badge-ok{display:inline-flex;align-items:center;gap:6px;background:#dcfce7;color:#166534;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
-.MATCH{color:#16a34a;font-weight:600}
-.EXTRA{color:#dc2626;font-weight:600}
-.MENUNGGU,.DUPLICATE{color:#d97706;font-weight:600}
-table{width:100%;border-collapse:collapse}
-th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
-th{font-size:12px;color:var(--mut);font-weight:600}
-#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:12px 0}
-#stats .c{margin:0}
-#stats b{display:block;font-size:26px;color:var(--hi)}
-#exs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-#exs button{
-  flex:1;min-width:140px;padding:14px;background:var(--card);color:var(--tx);
-  border:1px solid var(--line);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;
-}
-#exs button.on{background:var(--side);color:#fff;border-color:var(--side)}
-.ex-badge{
-  display:inline-flex;align-items:center;justify-content:center;
-  min-width:20px;height:20px;padding:0 6px;border-radius:999px;
-  background:#dc2626;color:#fff;font-size:11px;font-weight:700;line-height:1;
-}
-#s{font-size:20px;width:100%}
-#login{
-  width:min(400px,100%);margin:6vh auto;background:var(--card);
-  border:1px solid var(--line);padding:30px;border-radius:24px;box-shadow:var(--sh);text-align:center;
-}
-#login label{display:block;text-align:left;font-weight:600;margin-top:12px}
-#login input,#login button{width:100%;margin-top:6px}
-#le{color:#dc2626;font-size:12px;margin-top:8px;text-align:left}
-footer{text-align:center;color:#fff;font-size:12px;padding:14px 0 4px}
-@media (max-width:780px){
-  header{grid-template-columns:1fr auto}
-  #hq{grid-column:1/-1;grid-row:2}
-  #shell{flex-direction:column}
-  #nav:not([hidden]){flex:none;flex-direction:row;flex-wrap:wrap;border-radius:24px 24px 0 0}
-}
-</style>
+    <meta charset="utf-8">
+    <title>Stock.io</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <link id="fav" rel="icon" href="./logoterang.png">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: light;
+            --page: #2a68c8;
+            --bg: #f6f8fc;
+            --card: #fff;
+            --tx: #14213d;
+            --mut: #5d6b85;
+            --line: #e2e8f2;
+            --side: #2563c9;
+            --hi: #2563c9;
+            --sh: 0 0 0 1px #d3ddef, 0 6px 20px #1f4f9a2e;
+        }
+
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --page: #0b1a38;
+            --bg: #0e1b34;
+            --card: #152544;
+            --tx: #eef3fb;
+            --mut: #9fb1d0;
+            --line: #26395c;
+            --side: #1a4796;
+            --hi: #6fa4ff;
+            --sh: 0 0 0 1px #24385c, 0 10px 26px #040b1880;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        [hidden] {
+            display: none !important
+        }
+
+        body {
+            margin: 0;
+            padding: 20px 14px;
+            font: 14px/1.5 Poppins, sans-serif;
+            color: var(--tx);
+            background:
+                linear-gradient(#ffffff10 1px, transparent 1px) 0 0/34px 34px,
+                linear-gradient(90deg, #ffffff10 1px, transparent 1px) 0 0/34px 34px,
+                linear-gradient(145deg, #7fb0ff30, transparent 50%, #00000059),
+                color-mix(in srgb, var(--page) 55%, #000);
+            min-height: 100vh;
+        }
+
+        .frame {
+            max-width: 1180px;
+            margin: 0 auto
+        }
+
+        .frame:has(#top:not([hidden])) {
+            background: var(--bg);
+            border-radius: 32px;
+            overflow: clip;
+            box-shadow: 0 24px 60px #0b1a3855;
+            display: flex;
+            flex-direction: column;
+            min-height: calc(100vh - 80px);
+        }
+
+        header {
+            display: grid;
+            grid-template-columns: 200px minmax(0, 400px) 1fr;
+            gap: 18px;
+            align-items: center;
+            padding: 16px 24px;
+            background: var(--card);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+            gap: 8px;
+            color: var(--hi);
+            font-weight: 700;
+            font-size: 20px
+        }
+
+        .logo-img {
+            height: 36px;
+            max-width: 180px;
+            width: auto;
+            object-fit: contain;
+            display: block
+        }
+
+        #login .logo-img {
+            height: 44px;
+            max-width: 240px;
+            margin: 0 auto 6px
+        }
+
+        #hq {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--bg);
+            color: var(--tx);
+            padding: 10px 16px
+        }
+
+        #akun {
+            justify-self: end;
+            position: relative
+        }
+
+        summary {
+            list-style: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600
+        }
+
+        summary::-webkit-details-marker {
+            display: none
+        }
+
+        #akun>div {
+            position: absolute;
+            right: 0;
+            top: 115%;
+            min-width: 170px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 6px;
+            box-shadow: var(--sh);
+            z-index: 20;
+        }
+
+        #akun>div button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            color: var(--tx)
+        }
+
+        #shell {
+            display: flex;
+            flex: 1
+        }
+
+        #nav:not([hidden]) {
+            flex: 0 0 220px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            background: var(--side);
+            padding: 24px 14px;
+            border-top-right-radius: 48px;
+        }
+
+        #nav button {
+            background: transparent;
+            text-align: left;
+            padding: 11px 14px;
+            color: #fff;
+            border-radius: 10px
+        }
+
+        #nav button:hover,
+        #nav button.on {
+            background: #ffffff26
+        }
+
+        #nav #n1 {
+            background: #fff;
+            color: #1d4fa8;
+            border-radius: 999px;
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 14px
+        }
+
+        #store {
+            margin-top: auto;
+            color: #fff;
+            font-size: 12px;
+            padding: 20px 8px 0
+        }
+
+        #store progress {
+            width: 100%;
+            height: 6px;
+            accent-color: #fff
+        }
+
+        main {
+            flex: 1;
+            min-width: 0;
+            padding: 18px 24px 28px
+        }
+
+        #msg:empty {
+            display: none
+        }
+
+        #msg {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 8px 14px;
+            margin-bottom: 12px;
+            font-weight: 600
+        }
+
+        input,
+        select,
+        textarea,
+        button {
+            font: inherit;
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--tx)
+        }
+
+        textarea {
+            width: 100%
+        }
+
+        button {
+            background: var(--side);
+            color: #fff;
+            border: 0;
+            cursor: pointer
+        }
+
+        h2 {
+            color: var(--hi);
+            margin: 4px 0 14px
+        }
+
+        .c {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: var(--sh);
+            padding: 16px;
+            margin-bottom: 14px;
+            overflow-x: auto
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+
+        .badge-wait {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #fef3c7;
+            color: #92400e;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600
+        }
+
+        .badge-ok {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #dcfce7;
+            color: #166534;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600
+        }
+
+        .MATCH {
+            color: #16a34a;
+            font-weight: 600
+        }
+
+        .EXTRA {
+            color: #dc2626;
+            font-weight: 600
+        }
+
+        .MENUNGGU,
+        .DUPLICATE {
+            color: #d97706;
+            font-weight: 600
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        th,
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid var(--line);
+            text-align: left
+        }
+
+        th {
+            font-size: 12px;
+            color: var(--mut);
+            font-weight: 600
+        }
+
+        #stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin: 12px 0
+        }
+
+        #stats .c {
+            margin: 0
+        }
+
+        #stats b {
+            display: block;
+            font-size: 26px;
+            color: var(--hi)
+        }
+
+        #exs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px
+        }
+
+        #exs button {
+            flex: 1;
+            min-width: 140px;
+            padding: 14px;
+            background: var(--card);
+            color: var(--tx);
+            border: 1px solid var(--line);
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        #exs button.on {
+            background: var(--side);
+            color: #fff;
+            border-color: var(--side)
+        }
+
+        .ex-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            border-radius: 999px;
+            background: #dc2626;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        #s {
+            font-size: 20px;
+            width: 100%
+        }
+
+        #login {
+            width: min(400px, 100%);
+            margin: 6vh auto;
+            background: var(--card);
+            border: 1px solid var(--line);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: var(--sh);
+            text-align: center;
+        }
+
+        #login label {
+            display: block;
+            text-align: left;
+            font-weight: 600;
+            margin-top: 12px
+        }
+
+        #login input,
+        #login button {
+            width: 100%;
+            margin-top: 6px
+        }
+
+        #le {
+            color: #dc2626;
+            font-size: 12px;
+            margin-top: 8px;
+            text-align: left
+        }
+
+        footer {
+            text-align: center;
+            color: #fff;
+            font-size: 12px;
+            padding: 14px 0 4px
+        }
+
+        @media (max-width:780px) {
+            header {
+                grid-template-columns: 1fr auto
+            }
+
+            #hq {
+                grid-column: 1/-1;
+                grid-row: 2
+            }
+
+            #shell {
+                flex-direction: column
+            }
+
+            #nav:not([hidden]) {
+                flex: none;
+                flex-direction: row;
+                flex-wrap: wrap;
+                border-radius: 24px 24px 0 0
+            }
+        }
+    </style>
 </head>
+
 <body>
-<div class="frame">
-  <header id="top" hidden>
-    <a class="brand" href="#dash" aria-label="Stock.io">
-      <img class="logo-img" data-logo alt="Stock.io">
-      <span class="logo-fallback" hidden>Stock.io</span>
-    </a>
-    <input id="hq" type="search" placeholder="Cari nomor resi">
-    <details id="akun">
-      <summary id="me">Admin ▾</summary>
-      <div>
-        <button type="button" id="go-set">Pengaturan</button>
-        <button type="button" id="out">Keluar</button>
-      </div>
-    </details>
-  </header>
+    <div class="frame">
+        <header id="top" hidden>
+            <a class="brand" href="#dash" aria-label="Stock.io">
+                <img class="logo-img" data-logo alt="Stock.io">
+                <span class="logo-fallback" hidden>Stock.io</span>
+            </a>
+            <input id="hq" type="search" placeholder="Cari nomor resi">
+            <details id="akun">
+                <summary id="me">Admin ▾</summary>
+                <div>
+                    <button type="button" id="go-set">Pengaturan</button>
+                    <button type="button" id="out">Keluar</button>
+                </div>
+            </details>
+        </header>
 
-  <div id="shell">
-    <nav id="nav" hidden>
-      <button type="button" id="n1">+ Penerimaan baru</button>
-      <button type="button" id="n0" class="on">Dashboard</button>
-      <button type="button" id="n4">Daftar batch / Scan</button>
-      <button type="button" id="n2">Cari resi</button>
-      <button type="button" id="n7">Riwayat</button>
-      <button type="button" id="n6">Laporan</button>
-      <button type="button" id="n3">Pengaturan</button>
-      <div id="store"></div>
-    </nav>
+        <div id="shell">
+            <nav id="nav" hidden>
+                <button type="button" id="n1">+ Penerimaan baru</button>
+                <button type="button" id="n0" class="on">Dashboard</button>
+                <button type="button" id="n4">Daftar batch / Scan</button>
+                <button type="button" id="n2">Cari resi</button>
+                <button type="button" id="n7">Riwayat</button>
+                <button type="button" id="n6">Laporan</button>
+                <button type="button" id="n3">Pengaturan</button>
+                <div id="store"></div>
+            </nav>
 
-    <main>
-      <p id="msg" role="status"></p>
+            <main>
+                <p id="msg" role="status"></p>
 
-      <form id="login">
-        <img class="logo-img" data-logo alt="Stock.io">
-        <h1 id="lt" style="font-size:22px;margin:4px 0">Login</h1>
-        <p style="color:var(--mut);margin:0 0 10px">Cicil scan barang retur & rekonsiliasi surat jalan (J&T, SPX, GTL).</p>
-        <div class="row" style="margin-bottom:8px">
-          <button type="button" id="lm-main" style="flex:1">Akun Utama</button>
-          <button type="button" id="lm-sub" style="flex:1;background:var(--line);color:var(--tx)">Sub Akun</button>
+                <form id="login">
+                    <img class="logo-img" data-logo alt="Stock.io">
+                    <span class="logo-fallback" hidden style="display:block;font-weight:700;font-size:24px;color:var(--hi);margin-bottom:6px">Stock.io</span>
+                    <h1 id="lt" style="font-size:22px;margin:4px 0">Login</h1>
+                    <p style="color:var(--mut);margin:0 0 10px">Cicil scan barang retur & rekonsiliasi surat jalan (J&T,
+                        SPX, GTL).</p>
+                    <div class="row" style="margin-bottom:8px">
+                        <button type="button" id="lm-main" style="flex:1">Akun Utama</button>
+                        <button type="button" id="lm-sub" style="flex:1;background:var(--line);color:var(--tx)">Sub
+                            Akun</button>
+                    </div>
+                    <p id="lhint" style="font-size:12px;color:var(--mut);text-align:left;margin:0 0 6px"></p>
+                    <label>Username <input id="lu" required autocomplete="username"></label>
+                    <label id="ln-wrap" hidden>Nama lengkap <input id="ln"></label>
+                    <label>Password <input id="lp" type="password" required autocomplete="current-password"></label>
+                    <p id="le" hidden></p>
+                    <button type="submit">Masuk</button>
+                </form>
+
+                <div id="app" hidden>
+                    <section id="dash">
+                        <h2>Dashboard</h2>
+                        <div id="warn"></div>
+                        <div id="stats"></div>
+                        <div class="c">
+                            <table id="recent"></table>
+                        </div>
+                    </section>
+
+                    <section id="home" hidden>
+                        <h2>Penerimaan Baru & Cicil Scan</h2>
+                        <div id="exs">
+                            <button type="button" data-x="JNT">J&T <span class="ex-badge" data-badge="JNT"
+                                    hidden></span></button>
+                            <button type="button" data-x="SPX">SPX <span class="ex-badge" data-badge="SPX"
+                                    hidden></span></button>
+                            <button type="button" data-x="GTL">GTL <span class="ex-badge" data-badge="GTL"
+                                    hidden></span></button>
+                        </div>
+                        <form class="c" id="batch-form">
+                            <div class="row">
+                                <select id="bx">
+                                    <option value="JNT">J&T</option>
+                                    <option value="SPX">SPX</option>
+                                    <option value="GTL">GTL</option>
+                                </select>
+                                <input id="btrip" placeholder="Trip (mis. Trip 1)" required>
+                                <input id="barr" type="datetime-local" required>
+                            </div>
+                            <div id="xl-box" class="row" style="margin-top:10px" hidden>
+                                <input id="file" type="file" accept=".xlsx,.xls,.pdf" multiple>
+                                <select id="sheet"></select>
+                                <select id="col"></select>
+                                <label><input id="hd" type="checkbox" checked> Baris 1 judul</label>
+                            </div>
+                            <textarea id="bman" rows="5" style="margin-top:10px"
+                                placeholder="Opsional: tempel daftar resi surat jalan (satu per baris). Kosongkan jika ingin cicil scan barang dulu."></textarea>
+                            <p id="pv" style="color:var(--mut);font-size:12px"></p>
+                            <div class="row">
+                                <button type="submit" id="save-with-sj">Simpan batch (dengan surat jalan)</button>
+                                <button type="button" id="save-cicil" style="background:#0f766e">Cicil scan dulu (tanpa
+                                    surat jalan)</button>
+                            </div>
+                        </form>
+                        <div class="c">
+                            <div class="row" style="margin-bottom:8px">
+                                <b>Daftar Batch Aktif</b>
+                                <select id="lx" style="margin-left:auto">
+                                    <option value="">Semua ekspedisi</option>
+                                    <option value="JNT">J&T</option>
+                                    <option value="SPX">SPX</option>
+                                    <option value="GTL">GTL</option>
+                                </select>
+                            </div>
+                            <table id="list"></table>
+                        </div>
+                    </section>
+
+                    <section id="scan" hidden>
+                        <div class="c" id="stat"></div>
+                        <div class="c row">
+                            <button type="button" id="struk">Unduh struk PDF</button>
+                            <button type="button" id="toggle-sj-panel" style="background:#0f766e">+ / Edit Surat
+                                Jalan</button>
+                            <button type="button" id="scan-del-btn" style="background:#dc2626">Hapus batch</button>
+                            <button type="button" id="btn-back"
+                                style="background:var(--line);color:var(--tx)">Kembali</button>
+                        </div>
+                        <form class="c" id="sj-panel" hidden>
+                            <b>Input / Gabung Surat Jalan</b>
+                            <div class="row" style="margin-top:8px">
+                                <input id="se-trip" placeholder="Trip" required>
+                                <input id="se-arr" type="datetime-local" required>
+                                <input id="se-file" type="file" accept=".xlsx,.xls,.pdf" multiple>
+                                <label><input id="se-replace" type="checkbox"> Ganti manifest lama</label>
+                            </div>
+                            <textarea id="se-manifest" rows="5" style="margin-top:8px"></textarea>
+                            <div class="row" style="margin-top:10px">
+                                <button type="submit">Simpan surat jalan & rekonsiliasi</button>
+                                <button type="button" id="se-cancel"
+                                    style="background:var(--line);color:var(--tx)">Tutup</button>
+                            </div>
+                        </form>
+                        <form class="c" id="f">
+                            <input id="s" placeholder="Scan / ketik nomor resi lalu Enter" autocomplete="off">
+                        </form>
+                        <div class="c" id="dup" hidden></div>
+                        <div class="c">
+                            <table id="log"></table>
+                        </div>
+                    </section>
+
+                    <section id="riw" hidden>
+                        <h2>Riwayat Selesai</h2>
+                        <div class="c" id="rl"></div>
+                    </section>
+                    <section id="lap" hidden>
+                        <h2>Laporan</h2>
+                        <div class="c" id="lap-body"></div>
+                    </section>
+                    <section id="find" hidden>
+                        <h2>Cari Resi</h2>
+                        <form class="c row" id="ff">
+                            <input id="q" placeholder="Nomor resi" style="flex:1;min-width:220px">
+                            <button type="submit">Cari</button>
+                        </form>
+                        <div id="res"></div>
+                    </section>
+                    <section id="set" hidden>
+                        <h2>Pengaturan</h2>
+                        <div class="c">
+                            <label>Tema Tampilan
+                                <select id="theme">
+                                    <option value="">Ikuti perangkat</option>
+                                    <option value="light">Terang</option>
+                                    <option value="dark">Gelap</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="c">
+                            <b>Sinkron Lintas PC (Cloud JSONBin - Opsional)</b>
+                            <p style="color:var(--mut);font-size:12px;margin:4px 0 10px">Tanpa ini, data & sub akun
+                                hanya tersimpan di IndexedDB PC ini saja.</p>
+                            <div class="row">
+                                <input id="cloud-bin" placeholder="Bin ID (opsional)" style="flex:1;min-width:180px">
+                                <input id="cloud-key" type="password" placeholder="X-Master-Key (opsional)"
+                                    style="flex:1;min-width:200px">
+                                <button type="button" id="cloud-save">Simpan & Tarik</button>
+                            </div>
+                        </div>
+                        <div class="c" id="acc">
+                            <b>Tambah Sub Akun Operasional</b>
+                            <form class="row" id="af" style="margin-top:8px">
+                                <input id="au" placeholder="Username (3-20)" required>
+                                <input id="an" placeholder="Nama lengkap" required>
+                                <input id="ap" type="password" placeholder="Password (min. 8)" minlength="8" required>
+                                <button type="submit">Tambah</button>
+                            </form>
+                            <table id="users" style="margin-top:12px"></table>
+                        </div>
+                    </section>
+                </div>
+            </main>
         </div>
-        <p id="lhint" style="font-size:12px;color:var(--mut);text-align:left;margin:0 0 6px"></p>
-        <label>Username <input id="lu" required autocomplete="username"></label>
-        <label id="ln-wrap" hidden>Nama lengkap <input id="ln"></label>
-        <label>Password <input id="lp" type="password" required autocomplete="current-password"></label>
-        <p id="le" hidden></p>
-        <button type="submit">Masuk</button>
-      </form>
+    </div>
+    <footer><b>Stock.io</b> · © 2026 mourbase.id</footer>
 
-      <div id="app" hidden>
-        <section id="dash">
-          <h2>Dashboard</h2>
-          <div id="warn"></div>
-          <div id="stats"></div>
-          <div class="c"><table id="recent"></table></div>
-        </section>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        if (window.pdfjsLib?.GlobalWorkerOptions) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+        const $ = id => document.getElementById(id);
+        const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+        const norm = v => String(v || '').replace(/\s+/g, '').toUpperCase();
+        const tm = t => new Date(t).toLocaleString('id-ID');
+        const clone = v => typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v));
+        const tokens = t => (String(t || '').toUpperCase().match(/[A-Z0-9-]*\d[A-Z0-9-]*/g) || [])
+            .filter(v => v.length >= 9 && v.length <= 25 && v.replace(/\D/g, '').length >= 7);
 
-        <section id="home" hidden>
-          <h2>Penerimaan Baru & Cicil Scan</h2>
-          <div id="exs">
-            <button type="button" data-x="JNT">J&T <span class="ex-badge" data-badge="JNT" hidden></span></button>
-            <button type="button" data-x="SPX">SPX (Excel) <span class="ex-badge" data-badge="SPX" hidden></span></button>
-            <button type="button" data-x="GTL">GTL (PDF) <span class="ex-badge" data-badge="GTL" hidden></span></button>
-          </div>
-          <form class="c" id="batch-form">
-            <div class="row">
-              <select id="bx">
-                <option value="JNT">J&T</option>
-                <option value="SPX">SPX</option>
-                <option value="GTL">GTL</option>
-              </select>
-              <input id="btrip" placeholder="Trip (mis. Trip 1)" required>
-              <input id="barr" type="datetime-local" required>
-            </div>
-            <div id="xl-box" class="row" style="margin-top:10px" hidden>
-              <input id="file" type="file" accept=".xlsx,.xls,.pdf" multiple>
-              <select id="sheet"></select>
-              <select id="col"></select>
-              <label><input id="hd" type="checkbox" checked> Baris 1 judul</label>
-            </div>
-            <textarea id="bman" rows="5" style="margin-top:10px" placeholder="Opsional: tempel daftar resi surat jalan (satu per baris). Kosongkan jika ingin cicil scan barang dulu."></textarea>
-            <p id="pv" style="color:var(--mut);font-size:12px"></p>
-            <div class="row">
-              <button type="submit" id="save-with-sj">Simpan batch (dengan surat jalan)</button>
-              <button type="button" id="save-cicil" style="background:#0f766e">Cicil scan dulu (tanpa surat jalan)</button>
-            </div>
-          </form>
-          <div class="c">
-            <div class="row" style="margin-bottom:8px">
-              <b>Daftar Batch Aktif</b>
-              <select id="lx" style="margin-left:auto">
-                <option value="">Semua ekspedisi</option>
-                <option value="JNT">J&T</option>
-                <option value="SPX">SPX</option>
-                <option value="GTL">GTL</option>
-              </select>
-            </div>
-            <table id="list"></table>
-          </div>
-        </section>
+        let msgTimer;
+        const say = t => { $('msg').textContent = t; clearTimeout(msgTimer); if (t) msgTimer = setTimeout(() => { $('msg').textContent = ''; }, 3500); };
 
-        <section id="scan" hidden>
-          <div class="c" id="stat"></div>
-          <div class="c row">
-            <button type="button" id="struk">Unduh struk PDF</button>
-            <button type="button" id="toggle-sj-panel" style="background:#0f766e">+ / Edit Surat Jalan</button>
-            <button type="button" id="scan-del-btn" style="background:#dc2626">Hapus batch</button>
-            <button type="button" id="btn-back" style="background:var(--line);color:var(--tx)">Kembali</button>
-          </div>
-          <form class="c" id="sj-panel" hidden>
-            <b>Input / Gabung Surat Jalan</b>
-            <div class="row" style="margin-top:8px">
-              <input id="se-trip" placeholder="Trip" required>
-              <input id="se-arr" type="datetime-local" required>
-              <input id="se-file" type="file" accept=".xlsx,.xls,.pdf" multiple>
-              <label><input id="se-replace" type="checkbox"> Ganti manifest lama</label>
-            </div>
-            <textarea id="se-manifest" rows="5" style="margin-top:8px"></textarea>
-            <div class="row" style="margin-top:10px">
-              <button type="submit">Simpan surat jalan & rekonsiliasi</button>
-              <button type="button" id="se-cancel" style="background:var(--line);color:var(--tx)">Tutup</button>
-            </div>
-          </form>
-          <form class="c" id="f">
-            <input id="s" placeholder="Scan / ketik nomor resi lalu Enter" autocomplete="off">
-          </form>
-          <div class="c" id="dup" hidden></div>
-          <div class="c"><table id="log"></table></div>
-        </section>
+        // Logo theme loader with fallback paths
+        function isDarkMode() {
+            const t = document.documentElement.dataset.theme;
+            if (t === 'dark') return true;
+            if (t === 'light') return false;
+            return matchMedia?.('(prefers-color-scheme: dark)').matches;
+        }
+        function syncLogo() {
+            const dark = isDarkMode();
+            const candidates = dark
+                ? ['./logogelap.png', 'logogelap.png', './assets/logogelap.png']
+                : ['./logoterang.png', 'logoterang.png', './assets/logoterang.png'];
+            $('fav').href = candidates[0];
+            document.querySelectorAll('img[data-logo]').forEach(img => {
+                let idx = 0;
+                const fb = img.parentElement?.querySelector('.logo-fallback');
+                img.hidden = false;
+                if (fb) fb.hidden = true;
+                img.onload = () => { img.hidden = false; if (fb) fb.hidden = true; };
+                img.onerror = () => {
+                    idx += 1;
+                    if (idx < candidates.length) img.src = candidates[idx];
+                    else {
+                        img.hidden = true;
+                        if (fb) fb.hidden = false;
+                    }
+                };
+                img.src = candidates[0];
+            });
+        }
 
-        <section id="riw" hidden><h2>Riwayat Selesai</h2><div class="c" id="rl"></div></section>
-        <section id="lap" hidden><h2>Laporan</h2><div class="c" id="lap-body"></div></section>
-        <section id="find" hidden>
-          <h2>Cari Resi</h2>
-          <form class="c row" id="ff">
-            <input id="q" placeholder="Nomor resi" style="flex:1;min-width:220px">
-            <button type="submit">Cari</button>
-          </form>
-          <div id="res"></div>
-        </section>
-        <section id="set" hidden>
-          <h2>Pengaturan</h2>
-          <div class="c">
-            <label>Tema Tampilan
-              <select id="theme">
-                <option value="">Ikuti perangkat</option>
-                <option value="light">Terang</option>
-                <option value="dark">Gelap</option>
-              </select>
-            </label>
-          </div>
-          <div class="c">
-            <b>Sinkron Lintas PC (Cloud JSONBin - Opsional)</b>
-            <p style="color:var(--mut);font-size:12px;margin:4px 0 10px">Tanpa ini, data & sub akun hanya tersimpan di IndexedDB PC ini saja.</p>
-            <div class="row">
-              <input id="cloud-bin" placeholder="Bin ID (opsional)" style="flex:1;min-width:180px">
-              <input id="cloud-key" type="password" placeholder="X-Master-Key (opsional)" style="flex:1;min-width:200px">
-              <button type="button" id="cloud-save">Simpan & Tarik</button>
-            </div>
-          </div>
-          <div class="c" id="acc">
-            <b>Tambah Sub Akun Operasional</b>
-            <form class="row" id="af" style="margin-top:8px">
-              <input id="au" placeholder="Username (3-20)" required>
-              <input id="an" placeholder="Nama lengkap" required>
-              <input id="ap" type="password" placeholder="Password (min. 8)" minlength="8" required>
-              <button type="submit">Tambah</button>
-            </form>
-            <table id="users" style="margin-top:12px"></table>
-          </div>
-        </section>
-      </div>
-    </main>
-  </div>
-</div>
-<footer><b>Stock.io</b> · © 2026 mourbase.id</footer>
+        // IndexedDB + BroadcastChannel wrapper
+        const DB_NAME = 'stockio_clean_v1', STORE = 'records';
+        const chan = 'BroadcastChannel' in window ? new BroadcastChannel('stockio_clean_sync') : null;
+        const listeners = new Map();
+        function openIDB() {
+            return new Promise((res, rej) => {
+                const req = indexedDB.open(DB_NAME, 1);
+                req.onupgradeneeded = () => {
+                    const d = req.result;
+                    if (!d.objectStoreNames.contains(STORE)) {
+                        const os = d.createObjectStore(STORE, { keyPath: 'key' });
+                        os.createIndex('col', 'col', { unique: false });
+                    }
+                };
+                req.onsuccess = () => res(req.result);
+                req.onerror = () => rej(req.error);
+            });
+        }
+        async function readCol(col) {
+            const idb = await openIDB();
+            return new Promise((res, rej) => {
+                const tx = idb.transaction(STORE, 'readonly');
+                const req = tx.objectStore(STORE).index('col').getAll(col);
+                req.onsuccess = () => res((req.result || []).map(x => ({ id: x.id, data: () => clone(x.data) })));
+                req.onerror = () => rej(req.error);
+            });
+        }
+        function notifyCol(col) {
+            const set = listeners.get(col);
+            if (set) readCol(col).then(docs => set.forEach(fn => fn({ docs }))).catch(() => { });
+        }
+        chan?.addEventListener('message', e => { if (e.data?.col) notifyCol(e.data.col); });
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script>
-if (window.pdfjsLib?.GlobalWorkerOptions) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-}
-const $ = id => document.getElementById(id);
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const norm = v => String(v || '').replace(/\s+/g, '').toUpperCase();
-const tm = t => new Date(t).toLocaleString('id-ID');
-const clone = v => typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v));
-const tokens = t => (String(t || '').toUpperCase().match(/[A-Z0-9-]*\d[A-Z0-9-]*/g) || [])
-  .filter(v => v.length >= 9 && v.length <= 25 && v.replace(/\D/g, '').length >= 7);
+        // Optional Cloud Sync (JSONBin)
+        let cloudCfg = { bin: '', key: '' };
+        try { cloudCfg = JSON.parse(localStorage.stockio_cloud || '{"bin":"","key":""}'); } catch { }
+        async function pushCloud() {
+            if (!cloudCfg.bin || !cloudCfg.key) return;
+            const payload = { users, batches, scans: allScans };
+            await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(cloudCfg.bin)}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'X-Master-Key': cloudCfg.key },
+                body: JSON.stringify(payload)
+            }).catch(() => { });
+        }
+        async function pullCloud() {
+            if (!cloudCfg.bin || !cloudCfg.key) return false;
+            const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(cloudCfg.bin)}/latest`, {
+                headers: { 'X-Master-Key': cloudCfg.key }
+            });
+            if (!res.ok) throw new Error('Gagal tarik data cloud');
+            const data = (await res.json())?.record || {};
+            const cols = { users: data.users || {}, batches: data.batches || {}, scans: data.scans || [] };
+            const idb = await openIDB();
+            for (const [u, v] of Object.entries(cols.users)) {
+                const tx = idb.transaction(STORE, 'readwrite');
+                tx.objectStore(STORE).put({ key: 'users/' + u, col: 'users', id: u, data: clone(v) });
+            }
+            for (const [id, v] of Object.entries(cols.batches)) {
+                const tx = idb.transaction(STORE, 'readwrite');
+                tx.objectStore(STORE).put({ key: 'batches/' + id, col: 'batches', id, data: clone(v) });
+            }
+            for (const s of (Array.isArray(cols.scans) ? cols.scans : [])) {
+                if (!s?.id) continue;
+                const tx = idb.transaction(STORE, 'readwrite');
+                tx.objectStore(STORE).put({ key: 'scans/' + s.id, col: 'scans', id: s.id, data: clone(s) });
+            }
+            ['users', 'batches', 'scans'].forEach(notifyCol);
+            return true;
+        }
 
-let msgTimer;
-const say = t => { $('msg').textContent = t; clearTimeout(msgTimer); if (t) msgTimer = setTimeout(() => { $('msg').textContent = ''; }, 3500); };
+        const db = {
+            doc(path) {
+                const [col, ...rest] = path.split('/');
+                const id = rest.join('/');
+                return {
+                    async get() {
+                        const idb = await openIDB();
+                        return new Promise((res, rej) => {
+                            const tx = idb.transaction(STORE, 'readonly');
+                            const req = tx.objectStore(STORE).get(path);
+                            req.onsuccess = () => res({ exists: !!req.result, data: () => req.result ? clone(req.result.data) : undefined });
+                            req.onerror = () => rej(req.error);
+                        });
+                    },
+                    async set(data) {
+                        const idb = await openIDB();
+                        await new Promise((res, rej) => {
+                            const tx = idb.transaction(STORE, 'readwrite');
+                            tx.objectStore(STORE).put({ key: path, col, id, data: clone(data) });
+                            tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+                        });
+                        notifyCol(col); chan?.postMessage({ col }); pushCloud();
+                    },
+                    async update(patch) {
+                        const curDoc = await this.get();
+                        await this.set({ ...(curDoc.exists ? curDoc.data() : {}), ...patch });
+                    },
+                    async delete() {
+                        const idb = await openIDB();
+                        await new Promise((res, rej) => {
+                            const tx = idb.transaction(STORE, 'readwrite');
+                            tx.objectStore(STORE).delete(path);
+                            tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+                        });
+                        notifyCol(col); chan?.postMessage({ col }); pushCloud();
+                    }
+                };
+            },
+            collection(col) {
+                const makeQ = (filters = []) => ({
+                    where(f, op, v) { if (op !== '==') throw Error('Op'); return makeQ([...filters, [f, v]]); },
+                    async get() {
+                        const docs = await readCol(col);
+                        return { docs: docs.filter(d => filters.every(([f, v]) => d.data()?.[f] === v)) };
+                    },
+                    onSnapshot(cb) {
+                        const set = listeners.get(col) || new Set();
+                        listeners.set(col, set);
+                        const fn = snap => cb({ docs: filters.length ? snap.docs.filter(d => filters.every(([f, v]) => d.data()?.[f] === v)) : snap.docs });
+                        set.add(fn);
+                        readCol(col).then(docs => fn({ docs }));
+                        return () => set.delete(fn);
+                    }
+                });
+                return makeQ();
+            }
+        };
 
-// Logo theme loader with fallback paths
-function isDarkMode() {
-  const t = document.documentElement.dataset.theme;
-  if (t === 'dark') return true;
-  if (t === 'light') return false;
-  return matchMedia?.('(prefers-color-scheme: dark)').matches;
-}
-function syncLogo() {
-  const dark = isDarkMode();
-  const candidates = dark
-    ? ['./logogelap.png', 'logogelap.png', './assets/logogelap.png', './logoterang.png']
-    : ['./logoterang.png', 'logoterang.png', './assets/logoterang.png', './logogelap.png'];
-  $('fav').href = candidates[0];
-  document.querySelectorAll('img[data-logo]').forEach(img => {
-    let idx = 0;
-    img.hidden = false;
-    img.onerror = () => {
-      idx += 1;
-      if (idx < candidates.length) img.src = candidates[idx];
-      else {
-        img.hidden = true;
-        const fb = img.parentElement?.querySelector('.logo-fallback');
-        if (fb) fb.hidden = false;
-      }
-    };
-    img.src = candidates[0];
-  });
-}
+        // Auth PBKDF2
+        let users = {}, me = null, sess = null, loginMode = 'MAIN';
+        try { sess = sessionStorage.stockio_u || null; } catch { }
+        const hex = a => [...new Uint8Array(a)].map(x => x.toString(16).padStart(2, '0')).join('');
+        async function hashPw(pw, salt) {
+            const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+            return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 200000 }, k, 256));
+        }
+        function setMode(mode) {
+            loginMode = mode;
+            const first = !Object.keys(users).length;
+            $('lm-main').style.background = mode === 'MAIN' ? 'var(--side)' : 'var(--line)';
+            $('lm-main').style.color = mode === 'MAIN' ? '#fff' : 'var(--tx)';
+            $('lm-sub').style.background = mode === 'SUB' ? 'var(--side)' : 'var(--line)';
+            $('lm-sub').style.color = mode === 'SUB' ? '#fff' : 'var(--tx)';
+            $('ln-wrap').hidden = !(first && mode === 'MAIN');
+            $('lt').textContent = (first && mode === 'MAIN') ? 'Buat Akun Admin Utama' : 'Login';
+            $('lhint').textContent = first ? 'Pertama kali di perangkat ini: buat Admin Utama.' : (mode === 'MAIN' ? 'Masuk sebagai Admin Utama.' : 'Masuk menggunakan Sub Akun Operasional.');
+        }
+        $('lm-main').onclick = () => setMode('MAIN');
+        $('lm-sub').onclick = () => setMode('SUB');
 
-// IndexedDB + BroadcastChannel wrapper
-const DB_NAME = 'stockio_clean_v1', STORE = 'records';
-const chan = 'BroadcastChannel' in window ? new BroadcastChannel('stockio_clean_sync') : null;
-const listeners = new Map();
-function openIDB() {
-  return new Promise((res, rej) => {
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => {
-      const d = req.result;
-      if (!d.objectStoreNames.contains(STORE)) {
-        const os = d.createObjectStore(STORE, { keyPath: 'key' });
-        os.createIndex('col', 'col', { unique: false });
-      }
-    };
-    req.onsuccess = () => res(req.result);
-    req.onerror = () => rej(req.error);
-  });
-}
-async function readCol(col) {
-  const idb = await openIDB();
-  return new Promise((res, rej) => {
-    const tx = idb.transaction(STORE, 'readonly');
-    const req = tx.objectStore(STORE).index('col').getAll(col);
-    req.onsuccess = () => res((req.result || []).map(x => ({ id: x.id, data: () => clone(x.data) })));
-    req.onerror = () => rej(req.error);
-  });
-}
-function notifyCol(col) {
-  const set = listeners.get(col);
-  if (set) readCol(col).then(docs => set.forEach(fn => fn({ docs }))).catch(() => {});
-}
-chan?.addEventListener('message', e => { if (e.data?.col) notifyCol(e.data.col); });
+        function syncAuth() {
+            me = users[sess]?.active ? users[sess] : null;
+            $('login').hidden = !!me;
+            $('app').hidden = $('nav').hidden = $('top').hidden = !me;
+            if (!me) { setMode(loginMode); return; }
+            $('me').textContent = me.name + ' ▾';
+            $('acc').hidden = me.role !== 'MAIN';
+            $('users').innerHTML = '<tr><th>Akun</th><th>Role</th><th>Aksi</th></tr>' + Object.entries(users).map(([u, x]) =>
+                `<tr><td>${esc(x.name)} (${esc(u)})</td><td>${x.role === 'MAIN' ? 'Admin Utama' : 'Operasional'}</td><td>${x.role === 'MAIN' ? '-' : `<button type="button" data-u="${esc(u)}">${x.active ? 'Nonaktifkan' : 'Aktifkan'}</button>`}</td></tr>`
+            ).join('');
+            renderAll();
+        }
+        $('login').onsubmit = async e => {
+            e.preventDefault();
+            const u = $('lu').value.trim().toLowerCase(), pw = $('lp').value;
+            const err = t => { $('le').textContent = t; $('le').hidden = false; };
+            $('le').hidden = true;
+            try {
+                if (cloudCfg.bin && cloudCfg.key) {
+                    await pullCloud().catch(() => { });
+                }
+                if (!Object.keys(users).length) {
+                    if (loginMode === 'SUB') return err('Belum ada Admin Utama.');
+                    if (!/^[a-z0-9_]{3,20}$/.test(u)) return err('Username 3-20 huruf kecil/angka.');
+                    if (pw.length < 8) return err('Password minimal 8 karakter.');
+                    const salt = crypto.randomUUID();
+                    await db.doc('users/' + u).set({ name: $('ln').value.trim() || u, role: 'MAIN', active: true, salt, hash: await hashPw(pw, salt) });
+                } else {
+                    const x = users[u];
+                    if (!x) return err('Akun tidak ditemukan.');
+                    if (loginMode === 'MAIN' && x.role !== 'MAIN') return err('Bukan Akun Utama.');
+                    if (loginMode === 'SUB' && x.role === 'MAIN') return err('Ini Akun Utama.');
+                    if (!x.active) return err('Akun dinonaktifkan.');
+                    if (await hashPw(pw, x.salt) !== x.hash) return err('Password salah.');
+                }
+                sess = u;
+                try { sessionStorage.stockio_u = u; } catch { }
+                $('lp').value = '';
+                syncAuth();
+            } catch (ex) { err(ex.message || 'Gagal login'); }
+        };
+        $('out').onclick = () => { try { delete sessionStorage.stockio_u; } catch { } location.reload(); };
+        $('af').onsubmit = async e => {
+            e.preventDefault();
+            const u = $('au').value.trim().toLowerCase(), name = $('an').value.trim(), pw = $('ap').value;
+            if (!/^[a-z0-9_]{3,20}$/.test(u) || users[u]) return say('Username tidak valid atau sudah dipakai.');
+            const salt = crypto.randomUUID();
+            await db.doc('users/' + u).set({ name, role: 'OPERATOR', active: true, salt, hash: await hashPw(pw, salt) });
+            $('af').reset(); say('Sub akun ditambahkan.');
+        };
+        $('users').onclick = async e => {
+            const u = e.target.closest('button')?.dataset.u;
+            if (u && users[u]) await db.doc('users/' + u).update({ active: !users[u].active });
+        };
 
-// Optional Cloud Sync (JSONBin)
-let cloudCfg = { bin: '', key: '' };
-try { cloudCfg = JSON.parse(localStorage.stockio_cloud || '{"bin":"","key":""}'); } catch {}
-async function pushCloud() {
-  if (!cloudCfg.bin || !cloudCfg.key) return;
-  const payload = { users, batches, scans: allScans };
-  await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(cloudCfg.bin)}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', 'X-Master-Key': cloudCfg.key },
-    body: JSON.stringify(payload)
-  }).catch(() => {});
-}
-async function pullCloud() {
-  if (!cloudCfg.bin || !cloudCfg.key) return false;
-  const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(cloudCfg.bin)}/latest`, {
-    headers: { 'X-Master-Key': cloudCfg.key }
-  });
-  if (!res.ok) throw new Error('Gagal tarik data cloud');
-  const data = (await res.json())?.record || {};
-  const cols = { users: data.users || {}, batches: data.batches || {}, scans: data.scans || [] };
-  const idb = await openIDB();
-  for (const [u, v] of Object.entries(cols.users)) {
-    const tx = idb.transaction(STORE, 'readwrite');
-    tx.objectStore(STORE).put({ key: 'users/' + u, col: 'users', id: u, data: clone(v) });
-  }
-  for (const [id, v] of Object.entries(cols.batches)) {
-    const tx = idb.transaction(STORE, 'readwrite');
-    tx.objectStore(STORE).put({ key: 'batches/' + id, col: 'batches', id, data: clone(v) });
-  }
-  for (const s of (Array.isArray(cols.scans) ? cols.scans : [])) {
-    if (!s?.id) continue;
-    const tx = idb.transaction(STORE, 'readwrite');
-    tx.objectStore(STORE).put({ key: 'scans/' + s.id, col: 'scans', id: s.id, data: clone(s) });
-  }
-  ['users', 'batches', 'scans'].forEach(notifyCol);
-  return true;
-}
+        function applyTheme(v) {
+            if (v === 'light' || v === 'dark') { document.documentElement.dataset.theme = v; document.documentElement.style.colorScheme = v; }
+            else { delete document.documentElement.dataset.theme; document.documentElement.style.colorScheme = ''; }
+            syncLogo();
+        }
+        try { $('theme').value = localStorage.stockio_theme || ''; applyTheme($('theme').value); } catch { syncLogo(); }
+        $('theme').onchange = () => { applyTheme($('theme').value); try { localStorage.stockio_theme = $('theme').value; } catch { } };
+        matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (!document.documentElement.dataset.theme) syncLogo(); });
 
-const db = {
-  doc(path) {
-    const [col, ...rest] = path.split('/');
-    const id = rest.join('/');
-    return {
-      async get() {
-        const idb = await openIDB();
-        return new Promise((res, rej) => {
-          const tx = idb.transaction(STORE, 'readonly');
-          const req = tx.objectStore(STORE).get(path);
-          req.onsuccess = () => res({ exists: !!req.result, data: () => req.result ? clone(req.result.data) : undefined });
-          req.onerror = () => rej(req.error);
-        });
-      },
-      async set(data) {
-        const idb = await openIDB();
-        await new Promise((res, rej) => {
-          const tx = idb.transaction(STORE, 'readwrite');
-          tx.objectStore(STORE).put({ key: path, col, id, data: clone(data) });
-          tx.oncomplete = res; tx.onerror = () => rej(tx.error);
-        });
-        notifyCol(col); chan?.postMessage({ col }); pushCloud();
-      },
-      async update(patch) {
-        const curDoc = await this.get();
-        await this.set({ ...(curDoc.exists ? curDoc.data() : {}), ...patch });
-      },
-      async delete() {
-        const idb = await openIDB();
-        await new Promise((res, rej) => {
-          const tx = idb.transaction(STORE, 'readwrite');
-          tx.objectStore(STORE).delete(path);
-          tx.oncomplete = res; tx.onerror = () => rej(tx.error);
-        });
-        notifyCol(col); chan?.postMessage({ col }); pushCloud();
-      }
-    };
-  },
-  collection(col) {
-    const makeQ = (filters = []) => ({
-      where(f, op, v) { if (op !== '==') throw Error('Op'); return makeQ([...filters, [f, v]]); },
-      async get() {
-        const docs = await readCol(col);
-        return { docs: docs.filter(d => filters.every(([f, v]) => d.data()?.[f] === v)) };
-      },
-      onSnapshot(cb) {
-        const set = listeners.get(col) || new Set();
-        listeners.set(col, set);
-        const fn = snap => cb({ docs: filters.length ? snap.docs.filter(d => filters.every(([f, v]) => d.data()?.[f] === v)) : snap.docs });
-        set.add(fn);
-        readCol(col).then(docs => fn({ docs }));
-        return () => set.delete(fn);
-      }
-    });
-    return makeQ();
-  }
-};
+        $('cloud-bin').value = cloudCfg.bin || '';
+        $('cloud-key').value = cloudCfg.key || '';
+        $('cloud-save').onclick = async () => {
+            cloudCfg = { bin: $('cloud-bin').value.trim(), key: $('cloud-key').value.trim() };
+            try { localStorage.stockio_cloud = JSON.stringify(cloudCfg); } catch { }
+            try {
+                const ok = await pullCloud();
+                say(ok ? 'Data cloud tersinkron.' : 'Konfigurasi cloud disimpan.');
+            } catch (err) { say(err.message || 'Gagal sinkron cloud.'); }
+        };
 
-// Auth PBKDF2
-let users = {}, me = null, sess = null, loginMode = 'MAIN';
-try { sess = sessionStorage.stockio_u || null; } catch {}
-const hex = a => [...new Uint8Array(a)].map(x => x.toString(16).padStart(2, '0')).join('');
-async function hashPw(pw, salt) {
-  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
-  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 200000 }, k, 256));
-}
-function setMode(mode) {
-  loginMode = mode;
-  const first = !Object.keys(users).length;
-  $('lm-main').style.background = mode === 'MAIN' ? 'var(--side)' : 'var(--line)';
-  $('lm-main').style.color = mode === 'MAIN' ? '#fff' : 'var(--tx)';
-  $('lm-sub').style.background = mode === 'SUB' ? 'var(--side)' : 'var(--line)';
-  $('lm-sub').style.color = mode === 'SUB' ? '#fff' : 'var(--tx)';
-  $('ln-wrap').hidden = !(first && mode === 'MAIN');
-  $('lt').textContent = (first && mode === 'MAIN') ? 'Buat Akun Admin Utama' : 'Login';
-  $('lhint').textContent = first ? 'Pertama kali di perangkat ini: buat Admin Utama.' : (mode === 'MAIN' ? 'Masuk sebagai Admin Utama.' : 'Masuk menggunakan Sub Akun Operasional.');
-}
-$('lm-main').onclick = () => setMode('MAIN');
-$('lm-sub').onclick = () => setMode('SUB');
+        // Navigation
+        function showPage(id) {
+            ['dash', 'home', 'scan', 'riw', 'lap', 'find', 'set'].forEach(p => { $(p).hidden = p !== id; });
+            const map = { n0: 'dash', n4: 'home', n2: 'find', n7: 'riw', n6: 'lap', n3: 'set' };
+            Object.entries(map).forEach(([btn, page]) => { $(btn).classList.toggle('on', page === id); });
+            if (id === 'lap') renderLap();
+            if (id === 'riw') renderRiw();
+        }
+        $('n0').onclick = () => showPage('dash');
+        $('n1').onclick = $('n4').onclick = () => showPage('home');
+        $('n2').onclick = () => showPage('find');
+        $('n7').onclick = () => showPage('riw');
+        $('n6').onclick = () => showPage('lap');
+        $('n3').onclick = $('go-set').onclick = () => showPage('set');
+        $('hq').onkeydown = e => { if (e.key === 'Enter') { $('q').value = $('hq').value; showPage('find'); $('ff').requestSubmit(); } };
+        document.addEventListener('click', e => document.querySelectorAll('header details').forEach(d => { if (!d.contains(e.target) || e.target.tagName === 'BUTTON') d.open = false; }));
 
-function syncAuth() {
-  me = users[sess]?.active ? users[sess] : null;
-  $('login').hidden = !!me;
-  $('app').hidden = $('nav').hidden = $('top').hidden = !me;
-  if (!me) { setMode(loginMode); return; }
-  $('me').textContent = me.name + ' ▾';
-  $('acc').hidden = me.role !== 'MAIN';
-  $('users').innerHTML = '<tr><th>Akun</th><th>Role</th><th>Aksi</th></tr>' + Object.entries(users).map(([u, x]) =>
-    `<tr><td>${esc(x.name)} (${esc(u)})</td><td>${x.role === 'MAIN' ? 'Admin Utama' : 'Operasional'}</td><td>${x.role === 'MAIN' ? '-' : `<button type="button" data-u="${esc(u)}">${x.active ? 'Nonaktifkan' : 'Aktifkan'}</button>`}</td></tr>`
-  ).join('');
-  renderAll();
-}
-$('login').onsubmit = async e => {
-  e.preventDefault();
-  const u = $('lu').value.trim().toLowerCase(), pw = $('lp').value;
-  const err = t => { $('le').textContent = t; $('le').hidden = false; };
-  $('le').hidden = true;
-  try {
-    if (!Object.keys(users).length && cloudCfg.bin && cloudCfg.key) {
-      await pullCloud().catch(() => {});
-    }
-    if (!Object.keys(users).length) {
-      if (loginMode === 'SUB') return err('Belum ada Admin Utama.');
-      if (!/^[a-z0-9_]{3,20}$/.test(u)) return err('Username 3-20 huruf kecil/angka.');
-      if (pw.length < 8) return err('Password minimal 8 karakter.');
-      const salt = crypto.randomUUID();
-      await db.doc('users/' + u).set({ name: $('ln').value.trim() || u, role: 'MAIN', active: true, salt, hash: await hashPw(pw, salt) });
-    } else {
-      const x = users[u];
-      if (!x) return err('Akun tidak ditemukan.');
-      if (loginMode === 'MAIN' && x.role !== 'MAIN') return err('Bukan Akun Utama.');
-      if (loginMode === 'SUB' && x.role === 'MAIN') return err('Ini Akun Utama.');
-      if (!x.active) return err('Akun dinonaktifkan.');
-      if (await hashPw(pw, x.salt) !== x.hash) return err('Password salah.');
-    }
-    sess = u;
-    try { sessionStorage.stockio_u = u; } catch {}
-    $('lp').value = '';
-    syncAuth();
-  } catch (ex) { err(ex.message || 'Gagal login'); }
-};
-$('out').onclick = () => { try { delete sessionStorage.stockio_u; } catch {} location.reload(); };
-$('af').onsubmit = async e => {
-  e.preventDefault();
-  const u = $('au').value.trim().toLowerCase(), name = $('an').value.trim(), pw = $('ap').value;
-  if (!/^[a-z0-9_]{3,20}$/.test(u) || users[u]) return say('Username tidak valid atau sudah dipakai.');
-  const salt = crypto.randomUUID();
-  await db.doc('users/' + u).set({ name, role: 'OPERATOR', active: true, salt, hash: await hashPw(pw, salt) });
-  $('af').reset(); say('Sub akun ditambahkan.');
-};
-$('users').onclick = async e => {
-  const u = e.target.closest('button')?.dataset.u;
-  if (u && users[u]) await db.doc('users/' + u).update({ active: !users[u].active });
-};
+        const EX = { JNT: 'J&T', SPX: 'SPX', GTL: 'GTL' };
+        const normEx = v => {
+            const s = String(v || '').trim().toUpperCase();
+            if (s.includes('J&T') || s.includes('JNT')) return 'JNT';
+            if (s.includes('SPX') || s.includes('SHOPEE')) return 'SPX';
+            if (s.includes('GTL')) return 'GTL';
+            return s;
+        };
+        let batches = {}, allScans = [], curBatchId = null, curScans = [], unsubCur = null, wb = null, armedDel = null;
+        const batchName = b => `${EX[normEx(b.x)] || b.x} ${String(b.arr || '').slice(0, 10)} · ${b.trip || '-'}`;
+        function batchStat(id, b, sc = allScans) {
+            const man = Array.isArray(b?.manifest) ? b.manifest : [];
+            const manSet = new Set(man);
+            const own = sc.filter(s => s.b === id);
+            const ownSet = new Set(own.map(s => s.r));
+            const wait = !man.length && !b?.sjd;
+            const found = man.filter(r => ownSet.has(r));
+            const miss = man.filter(r => !ownSet.has(r));
+            const extra = wait ? [] : [...ownSet].filter(r => !manSet.has(r));
+            return { man, manSet, own, ownSet, found, miss, extra, wait };
+        }
+        const groupScans = arr => { const m = new Map(); arr.forEach(x => m.set(x.r, [...(m.get(x.r) || []), x])); return m; };
+        const pendScan = arr => arr.slice(1).filter(x => !x.d);
+        const isBatchDone = (id, b) => {
+            const st = batchStat(id, b);
+            if (!b.ok || st.wait) return false;
+            const hasPend = [...groupScans(allScans.filter(x => x.b === id)).values()].some(v => pendScan(v).length);
+            return !st.miss.length && !st.extra.length && !hasPend;
+        };
 
-function applyTheme(v) {
-  if (v === 'light' || v === 'dark') { document.documentElement.dataset.theme = v; document.documentElement.style.colorScheme = v; }
-  else { delete document.documentElement.dataset.theme; document.documentElement.style.colorScheme = ''; }
-  syncLogo();
-}
-try { $('theme').value = localStorage.stockio_theme || ''; applyTheme($('theme').value); } catch { syncLogo(); }
-$('theme').onchange = () => { applyTheme($('theme').value); try { localStorage.stockio_theme = $('theme').value; } catch {} };
-matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (!document.documentElement.dataset.theme) syncLogo(); });
+        function renderExBadges() {
+            const counts = { JNT: 0, SPX: 0, GTL: 0 };
+            Object.entries(batches).forEach(([id, b]) => {
+                const x = normEx(b?.x);
+                if (!(x in counts) || isBatchDone(id, b)) return;
+                const st = batchStat(id, b);
+                if (st.wait || st.miss.length || st.extra.length) counts[x] += 1;
+            });
+            document.querySelectorAll('#exs .ex-badge[data-badge]').forEach(el => {
+                const n = counts[el.dataset.badge] || 0;
+                el.textContent = n > 0 ? String(n) : '';
+                el.hidden = n === 0;
+            });
+        }
 
-$('cloud-bin').value = cloudCfg.bin || '';
-$('cloud-key').value = cloudCfg.key || '';
-$('cloud-save').onclick = async () => {
-  cloudCfg = { bin: $('cloud-bin').value.trim(), key: $('cloud-key').value.trim() };
-  try { localStorage.stockio_cloud = JSON.stringify(cloudCfg); } catch {}
-  try {
-    const ok = await pullCloud();
-    say(ok ? 'Data cloud tersinkron.' : 'Konfigurasi cloud disimpan.');
-  } catch (err) { say(err.message || 'Gagal sinkron cloud.'); }
-};
+        function pickEx(x) {
+            const k = normEx(x);
+            $('bx').value = k;
+            document.querySelectorAll('#exs button').forEach(b => b.classList.toggle('on', normEx(b.dataset.x) === k));
+            $('xl-box').hidden = (k === 'JNT');
+        }
+        $('exs').onclick = e => { const x = e.target.closest('[data-x]')?.dataset.x; if (x) pickEx(x); };
+        $('bx').onchange = () => pickEx($('bx').value);
+        pickEx('JNT');
 
-// Navigation
-function showPage(id) {
-  ['dash', 'home', 'scan', 'riw', 'lap', 'find', 'set'].forEach(p => { $(p).hidden = p !== id; });
-  const map = { n0: 'dash', n4: 'home', n2: 'find', n7: 'riw', n6: 'lap', n3: 'set' };
-  Object.entries(map).forEach(([btn, page]) => { $(btn).classList.toggle('on', page === id); });
-  if (id === 'lap') renderLap();
-  if (id === 'riw') renderRiw();
-}
-$('n0').onclick = () => showPage('dash');
-$('n1').onclick = $('n4').onclick = () => showPage('home');
-$('n2').onclick = () => showPage('find');
-$('n7').onclick = () => showPage('riw');
-$('n6').onclick = () => showPage('lap');
-$('n3').onclick = $('go-set').onclick = () => showPage('set');
-$('hq').onkeydown = e => { if (e.key === 'Enter') { $('q').value = $('hq').value; showPage('find'); $('ff').requestSubmit(); } };
-document.addEventListener('click', e => document.querySelectorAll('header details').forEach(d => { if (!d.contains(e.target) || e.target.tagName === 'BUTTON') d.open = false; }));
+        async function extractFromFiles(files) {
+            const out = [];
+            for (const f of files) {
+                if (/\.pdf$/i.test(f.name) && window.pdfjsLib) {
+                    const doc = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+                    for (let p = 1; p <= doc.numPages; p++) {
+                        const page = await doc.getPage(p);
+                        const tc = await page.getTextContent();
+                        out.push(...tokens(tc.items.map(i => i.str).join(' ')));
+                    }
+                } else if (window.XLSX) {
+                    wb = XLSX.read(await f.arrayBuffer(), { cellNF: true });
+                    $('sheet').innerHTML = wb.SheetNames.map(n => `<option>${esc(n)}</option>`).join('');
+                    parseSheetInto($('bman'));
+                }
+            }
+            return [...new Set(out)];
+        }
+        function parseSheetInto(targetEl) {
+            if (!wb) return;
+            const ws = wb.Sheets[$('sheet').value];
+            if (!ws?.['!ref']) return;
+            const g = XLSX.utils.decode_range(ws['!ref']);
+            $('col').innerHTML = Array.from({ length: g.e.c + 1 }, (_, i) => `<option value="${i}">Kolom ${XLSX.utils.encode_col(i)}</option>`).join('');
+            const cIdx = +$('col').value || 0;
+            const vals = [];
+            for (let r = $('hd').checked ? 1 : 0; r <= g.e.r; r++) {
+                const cell = ws[XLSX.utils.encode_cell({ r, c: cIdx })];
+                if (!cell) continue;
+                const v = norm(cell.w || cell.v || '');
+                if (v) vals.push(v);
+            }
+            targetEl.value = [...new Set(vals)].join('\n');
+            $('pv').textContent = `Terbaca ${[...new Set(vals)].length} resi dari Excel.`;
+        }
+        $('sheet').onchange = $('col').onchange = $('hd').onchange = () => parseSheetInto($('bman'));
+        $('file').onchange = async e => {
+            const files = [...(e.target.files || [])];
+            if (!files.length) return;
+            const pdfRes = await extractFromFiles(files.filter(f => /\.pdf$/i.test(f.name)));
+            if (pdfRes.length) {
+                $('bman').value = [...new Set([...tokens($('bman').value), ...pdfRes])].join('\n');
+                $('pv').textContent = `Terbaca ${pdfRes.length} resi dari PDF.`;
+            }
+            const xlFiles = files.filter(f => !/\.pdf$/i.test(f.name));
+            if (xlFiles.length) await extractFromFiles(xlFiles);
+        };
 
-const EX = { JNT: 'J&T', SPX: 'SPX', GTL: 'GTL' };
-const normEx = v => {
-  const s = String(v || '').trim().toUpperCase();
-  if (s === 'J&T' || s === 'JNT') return 'JNT';
-  if (s === 'SPX' || s === 'SHOPEE') return 'SPX';
-  if (s === 'GTL') return 'GTL';
-  return s;
-};
-let batches = {}, allScans = [], curBatchId = null, curScans = [], unsubCur = null, wb = null, armedDel = null;
-const batchName = b => `${EX[normEx(b.x)] || b.x} ${String(b.arr || '').slice(0, 10)} · ${b.trip || '-'}`;
-function batchStat(id, b, sc = allScans) {
-  const man = Array.isArray(b?.manifest) ? b.manifest : [];
-  const manSet = new Set(man);
-  const own = sc.filter(s => s.b === id);
-  const ownSet = new Set(own.map(s => s.r));
-  const wait = !man.length && !b?.sjd;
-  const found = man.filter(r => ownSet.has(r));
-  const miss = man.filter(r => !ownSet.has(r));
-  const extra = wait ? [] : [...ownSet].filter(r => !manSet.has(r));
-  return { man, manSet, own, ownSet, found, miss, extra, wait };
-}
-const groupScans = arr => { const m = new Map(); arr.forEach(x => m.set(x.r, [...(m.get(x.r) || []), x])); return m; };
-const pendScan = arr => arr.slice(1).filter(x => !x.d);
-const isBatchDone = (id, b) => {
-  const st = batchStat(id, b);
-  if (!b.ok || st.wait) return false;
-  const hasPend = [...groupScans(allScans.filter(x => x.b === id)).values()].some(v => pendScan(v).length);
-  return !st.miss.length && !st.extra.length && !hasPend;
-};
+        $('barr').value = new Date().toLocaleString('sv-SE').slice(0, 16).replace(' ', 'T');
 
-function renderExBadges() {
-  const counts = { JNT: 0, SPX: 0, GTL: 0 };
-  Object.entries(batches).forEach(([id, b]) => {
-    const x = normEx(b?.x);
-    if (!(x in counts) || isBatchDone(id, b)) return;
-    const st = batchStat(id, b);
-    if (st.wait || st.miss.length || st.extra.length) counts[x] += 1;
-  });
-  document.querySelectorAll('#exs .ex-badge[data-badge]').forEach(el => {
-    const n = counts[el.dataset.badge] || 0;
-    el.textContent = n > 0 ? String(n) : '';
-    el.hidden = n === 0;
-  });
-}
+        async function createBatch(withManifest) {
+            const x = normEx($('bx').value);
+            const trip = $('btrip').value.trim() || '-';
+            const arr = $('barr').value || new Date().toLocaleString('sv-SE').slice(0, 16).replace(' ', 'T');
+            const manifest = withManifest ? [...new Set(tokens($('bman').value))] : [];
+            if (withManifest && !manifest.length) return say('Tempel atau unggah daftar resi surat jalan dulu.');
+            const id = crypto.randomUUID();
+            const b = { x, trip, arr, by: me?.name || 'Admin', manifest, sjd: withManifest, ok: false, at: Date.now() };
+            await db.doc('batches/' + id).set(b);
+            batches[id] = b;
+            $('bman').value = ''; $('pv').textContent = '';
+            say(withManifest ? 'Batch tersimpan.' : 'Batch cicil scan dibuat.');
+            openScan(id);
+        }
+        $('batch-form').onsubmit = e => { e.preventDefault(); createBatch(true); };
+        $('save-cicil').onclick = () => createBatch(false);
 
-function pickEx(x) {
-  const k = normEx(x);
-  $('bx').value = k;
-  document.querySelectorAll('#exs button').forEach(b => b.classList.toggle('on', normEx(b.dataset.x) === k));
-  $('xl-box').hidden = (k === 'JNT');
-}
-$('exs').onclick = e => { const x = e.target.closest('[data-x]')?.dataset.x; if (x) pickEx(x); };
-$('bx').onchange = () => pickEx($('bx').value);
-pickEx('JNT');
-
-async function extractFromFiles(files) {
-  const out = [];
-  for (const f of files) {
-    if (/\.pdf$/i.test(f.name) && window.pdfjsLib) {
-      const doc = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
-      for (let p = 1; p <= doc.numPages; p++) {
-        const page = await doc.getPage(p);
-        const tc = await page.getTextContent();
-        out.push(...tokens(tc.items.map(i => i.str).join(' ')));
-      }
-    } else if (window.XLSX) {
-      wb = XLSX.read(await f.arrayBuffer(), { cellNF: true });
-      $('sheet').innerHTML = wb.SheetNames.map(n => `<option>${esc(n)}</option>`).join('');
-      parseSheetInto($('bman'));
-    }
-  }
-  return [...new Set(out)];
-}
-function parseSheetInto(targetEl) {
-  if (!wb) return;
-  const ws = wb.Sheets[$('sheet').value];
-  if (!ws?.['!ref']) return;
-  const g = XLSX.utils.decode_range(ws['!ref']);
-  $('col').innerHTML = Array.from({ length: g.e.c + 1 }, (_, i) => `<option value="${i}">Kolom ${XLSX.utils.encode_col(i)}</option>`).join('');
-  const cIdx = +$('col').value || 0;
-  const vals = [];
-  for (let r = $('hd').checked ? 1 : 0; r <= g.e.r; r++) {
-    const cell = ws[XLSX.utils.encode_cell({ r, c: cIdx })];
-    if (!cell) continue;
-    const v = norm(cell.w || cell.v || '');
-    if (v) vals.push(v);
-  }
-  targetEl.value = [...new Set(vals)].join('\n');
-  $('pv').textContent = `Terbaca ${[...new Set(vals)].length} resi dari Excel.`;
-}
-$('sheet').onchange = $('col').onchange = $('hd').onchange = () => parseSheetInto($('bman'));
-$('file').onchange = async e => {
-  const files = [...(e.target.files || [])];
-  if (!files.length) return;
-  const pdfRes = await extractFromFiles(files.filter(f => /\.pdf$/i.test(f.name)));
-  if (pdfRes.length) {
-    $('bman').value = [...new Set([...tokens($('bman').value), ...pdfRes])].join('\n');
-    $('pv').textContent = `Terbaca ${pdfRes.length} resi dari PDF.`;
-  }
-  const xlFiles = files.filter(f => !/\.pdf$/i.test(f.name));
-  if (xlFiles.length) await extractFromFiles(xlFiles);
-};
-
-$('barr').value = new Date().toLocaleString('sv-SE').slice(0, 16).replace(' ', 'T');
-
-async function createBatch(withManifest) {
-  const x = normEx($('bx').value);
-  const trip = $('btrip').value.trim() || '-';
-  const arr = $('barr').value || new Date().toLocaleString('sv-SE').slice(0, 16).replace(' ', 'T');
-  const manifest = withManifest ? [...new Set(tokens($('bman').value))] : [];
-  if (withManifest && !manifest.length) return say('Tempel atau unggah daftar resi surat jalan dulu.');
-  const id = crypto.randomUUID();
-  const b = { x, trip, arr, by: me?.name || 'Admin', manifest, sjd: withManifest, ok: false, at: Date.now() };
-  await db.doc('batches/' + id).set(b);
-  batches[id] = b;
-  $('bman').value = ''; $('pv').textContent = '';
-  say(withManifest ? 'Batch tersimpan.' : 'Batch cicil scan dibuat.');
-  openScan(id);
-}
-$('batch-form').onsubmit = e => { e.preventDefault(); createBatch(true); };
-$('save-cicil').onclick = () => createBatch(false);
-
-$('lx').onchange = renderList;
-function renderList() {
-  const filterEx = normEx($('lx').value);
-  const rows = Object.entries(batches)
-    .filter(([id, b]) => (!filterEx || normEx(b.x) === filterEx) && !isBatchDone(id, b))
-    .sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
-  $('list').innerHTML = '<tr><th>Batch</th><th>Manifest</th><th>Status</th><th>Aksi</th></tr>' + (rows.map(([id, b]) => {
-    const st = batchStat(id, b);
-    const canFinish = !st.wait && !st.miss.length && !st.extra.length;
-    return `<tr>
+        $('lx').onchange = renderList;
+        function renderList() {
+            const filterEx = normEx($('lx').value);
+            const rows = Object.entries(batches)
+                .filter(([id, b]) => (!filterEx || normEx(b.x) === filterEx) && !isBatchDone(id, b))
+                .sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+            $('list').innerHTML = '<tr><th>Batch</th><th>Manifest</th><th>Status</th><th>Aksi</th></tr>' + (rows.map(([id, b]) => {
+                const st = batchStat(id, b);
+                const canFinish = !st.wait && !st.miss.length && !st.extra.length;
+                return `<tr>
       <td><b>${esc(batchName(b))}</b><br><small style="color:var(--mut)">${esc(String(b.arr).replace('T', ' '))} · ${esc(b.by || '-')}</small></td>
       <td>${st.wait ? '<span class="badge-wait">Surat jalan belum diisi</span>' : `${st.found.length}/${st.man.length} cocok · kurang ${st.miss.length} · lebih ${st.extra.length}`}</td>
       <td>${st.wait ? `<span class="MENUNGGU">${st.ownSet.size} resi</span>` : (canFinish ? '<span class="badge-ok">Siap selesai</span>' : 'Proses')}</td>
@@ -716,141 +1081,143 @@ function renderList() {
         <button type="button" data-del="${esc(id)}" style="background:#dc2626">${armedDel === id ? 'Yakin?' : 'Hapus'}</button>
       </td>
     </tr>`;
-  }).join('') || '<tr><td colspan="4">Tidak ada batch aktif.</td></tr>');
-}
-$('list').onclick = async e => {
-  const btn = e.target.closest('button'); if (!btn) return;
-  const { open, ok, del } = btn.dataset;
-  if (open) return openScan(open);
-  if (ok) { await db.doc('batches/' + ok).update({ ok: true, okBy: me?.name || 'Admin', okAt: Date.now() }); say('Batch selesai.'); return; }
-  if (del) {
-    if (armedDel !== del) { armedDel = del; return renderList(); }
-    armedDel = null;
-    const sc = await db.collection('scans').where('b', '==', del).get();
-    for (const d of sc.docs) await db.doc('scans/' + d.id).delete();
-    await db.doc('batches/' + del).delete();
-    delete batches[del];
-    if (curBatchId === del) { unsubCur?.(); curBatchId = null; showPage('home'); }
-    say('Batch dihapus.'); renderAll();
-  }
-};
+            }).join('') || '<tr><td colspan="4">Tidak ada batch aktif.</td></tr>');
+        }
+        $('list').onclick = async e => {
+            const btn = e.target.closest('button'); if (!btn) return;
+            const { open, ok, del } = btn.dataset;
+            if (open) return openScan(open);
+            if (ok) { await db.doc('batches/' + ok).update({ ok: true, okBy: me?.name || 'Admin', okAt: Date.now() }); say('Batch selesai.'); return; }
+            if (del) {
+                if (armedDel !== del) { armedDel = del; return renderList(); }
+                armedDel = null;
+                const sc = await db.collection('scans').where('b', '==', del).get();
+                for (const d of sc.docs) await db.doc('scans/' + d.id).delete();
+                await db.doc('batches/' + del).delete();
+                delete batches[del];
+                if (curBatchId === del) { unsubCur?.(); curBatchId = null; showPage('home'); }
+                say('Batch dihapus.'); renderAll();
+            }
+        };
 
-function renderDash() {
-  const entries = Object.entries(batches);
-  const waitList = entries.filter(([id, b]) => batchStat(id, b).wait);
-  $('warn').innerHTML = waitList.length ? `<div class="c"><span class="badge-wait">${waitList.length} batch cicil scan belum ada surat jalan</span></div>` : '';
-  let manTotal = 0, foundTotal = 0, extraTotal = 0;
-  entries.forEach(([id, b]) => { const st = batchStat(id, b); manTotal += st.man.length; foundTotal += st.found.length; extraTotal += st.extra.length; });
-  $('stats').innerHTML = [
-    ['Total Batch', entries.length],
-    ['Cicil Scan Aktif', waitList.length],
-    ['Resi Cocok', `${foundTotal}/${manTotal}`],
-    ['Lebih Fisik', extraTotal]
-  ].map(([l, v]) => `<div class="c">${l}<b>${v}</b></div>`).join('');
-  $('store').innerHTML = `Cocok SJ<progress value="${foundTotal}" max="${manTotal || 1}"></progress>${foundTotal} / ${manTotal}`;
-  $('recent').innerHTML = '<tr><th>Batch</th><th>Progres</th><th>Aksi</th></tr>' + (entries.sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).map(([id, b]) => {
-    const st = batchStat(id, b);
-    return `<tr><td>${esc(batchName(b))}</td><td>${st.wait ? `Cicil (${st.ownSet.size})` : `${st.found.length}/${st.man.length}`}</td><td><button type="button" data-open="${esc(id)}">Buka</button></td></tr>`;
-  }).join('') || '<tr><td colspan="3">Belum ada batch.</td></tr>');
-}
-$('recent').onclick = e => { const id = e.target.closest('[data-open]')?.dataset.open; if (id) openScan(id); };
+        function renderDash() {
+            const entries = Object.entries(batches);
+            const waitList = entries.filter(([id, b]) => batchStat(id, b).wait);
+            $('warn').innerHTML = waitList.length ? `<div class="c"><span class="badge-wait">${waitList.length} batch cicil scan belum ada surat jalan</span></div>` : '';
+            let manTotal = 0, foundTotal = 0, extraTotal = 0;
+            entries.forEach(([id, b]) => { const st = batchStat(id, b); manTotal += st.man.length; foundTotal += st.found.length; extraTotal += st.extra.length; });
+            $('stats').innerHTML = [
+                ['Total Batch', entries.length],
+                ['Cicil Scan Aktif', waitList.length],
+                ['Resi Cocok', `${foundTotal}/${manTotal}`],
+                ['Lebih Fisik', extraTotal]
+            ].map(([l, v]) => `<div class="c">${l}<b>${v}</b></div>`).join('');
+            $('store').innerHTML = `Cocok SJ<progress value="${foundTotal}" max="${manTotal || 1}"></progress>${foundTotal} / ${manTotal}`;
+            $('recent').innerHTML = '<tr><th>Batch</th><th>Progres</th><th>Aksi</th></tr>' + (entries.sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).map(([id, b]) => {
+                const st = batchStat(id, b);
+                return `<tr><td>${esc(batchName(b))}</td><td>${st.wait ? `Cicil (${st.ownSet.size})` : `${st.found.length}/${st.man.length}`}</td><td><button type="button" data-open="${esc(id)}">Buka</button></td></tr>`;
+            }).join('') || '<tr><td colspan="3">Belum ada batch.</td></tr>');
+        }
+        $('recent').onclick = e => { const id = e.target.closest('[data-open]')?.dataset.open; if (id) openScan(id); };
 
-function openScan(id) {
-  curBatchId = id; unsubCur?.(); showPage('scan'); $('sj-panel').hidden = true; renderScan(); $('s').focus();
-  unsubCur = db.collection('scans').where('b', '==', id).onSnapshot(snap => {
-    curScans = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.t - b.t);
-    renderScan();
-  });
-}
-function renderScan() {
-  const b = batches[curBatchId]; if (!b) return;
-  const st = batchStat(curBatchId, b, allScans.filter(x => x.b !== curBatchId).concat(curScans));
-  const grp = groupScans(curScans);
-  const pends = [...grp.values()].flatMap(pendScan);
-  $('stat').innerHTML = `<b>${esc(batchName(b))}</b>` + (st.wait
-    ? `<p class="MENUNGGU">Mode cicil scan aktif. Resi unik: ${grp.size}.</p>`
-    : `<p>Cocok: <b>${st.found.length}/${st.man.length}</b> · Kurang ${st.miss.length} · Lebih ${st.extra.length}</p>`);
-  $('log').innerHTML = '<tr><th>Resi</th><th>Waktu</th><th>Admin</th><th>Status</th><th>Aksi</th></tr>' + (curScans.slice().reverse().map(x => {
-    const status = st.wait ? 'MENUNGGU' : (st.manSet.has(x.r) ? 'MATCH' : 'EXTRA');
-    const label = status === 'MENUNGGU' ? 'Cicil' : (status === 'MATCH' ? 'Sesuai' : 'Lebih');
-    return `<tr class="${status}"><td>${esc(x.r)}</td><td>${tm(x.t)}</td><td>${esc(x.u || '-')}</td><td>${label}</td><td><button type="button" data-rm="${esc(x.id)}" style="background:#dc2626">Hapus</button></td></tr>`;
-  }).join('') || '<tr><td colspan="5">Belum ada scan.</td></tr>');
-  const d = pends[0];
-  $('dup').hidden = !d;
-  if (d) { $('dup').dataset.id = d.id; $('dup').innerHTML = `<b class="DUPLICATE">Scan ganda: ${esc(d.r)}</b> <button type="button" data-d="sama">Paket sama</button> <button type="button" data-d="beda">Paket berbeda</button>`; }
-}
-$('f').onsubmit = async e => {
-  e.preventDefault();
-  const r = norm($('s').value); if (!r || !curBatchId) return;
-  $('s').value = '';
-  await db.doc('scans/' + crypto.randomUUID()).set({ b: curBatchId, r, u: me?.name || 'Admin', t: Date.now() });
-  say('Tersimpan: ' + r);
-};
-$('log').onclick = async e => { const rm = e.target.closest('[data-rm]')?.dataset.rm; if (rm) await db.doc('scans/' + rm).delete(); };
-$('dup').onclick = async e => { const d = e.target.dataset.d; if (d) await db.doc('scans/' + $('dup').dataset.id).update({ d, cb: me?.name || 'Admin', ct: Date.now() }); };
-$('btn-back').onclick = () => showPage('home');
-$('toggle-sj-panel').onclick = () => {
-  const b = batches[curBatchId]; if (!b) return;
-  $('se-trip').value = b.trip || ''; $('se-arr').value = b.arr || '';
-  $('se-manifest').value = (b.manifest || []).join('\n'); $('se-replace').checked = false;
-  $('sj-panel').hidden = !$('sj-panel').hidden;
-};
-$('se-cancel').onclick = () => { $('sj-panel').hidden = true; };
-$('se-file').onchange = async e => {
-  const files = [...(e.target.files || [])]; if (!files.length) return;
-  const res = await extractFromFiles(files);
-  $('se-manifest').value = [...new Set([...tokens($('se-manifest').value), ...res])].join('\n');
-};
-$('sj-panel').onsubmit = async e => {
-  e.preventDefault();
-  const b = batches[curBatchId]; if (!b) return;
-  const incoming = [...new Set(tokens($('se-manifest').value))];
-  const manifest = $('se-replace').checked ? incoming : [...new Set([...(b.manifest || []), ...incoming])];
-  const patch = { trip: $('se-trip').value.trim() || b.trip, arr: $('se-arr').value || b.arr, manifest, sjd: manifest.length > 0, ok: false, editedAt: Date.now() };
-  await db.doc('batches/' + curBatchId).update(patch);
-  Object.assign(batches[curBatchId], patch);
-  $('sj-panel').hidden = true; renderAll(); say('Surat jalan disimpan.');
-};
-$('scan-del-btn').onclick = async () => {
-  if (!curBatchId) return;
-  const sc = await db.collection('scans').where('b', '==', curBatchId).get();
-  for (const d of sc.docs) await db.doc('scans/' + d.id).delete();
-  await db.doc('batches/' + curBatchId).delete();
-  delete batches[curBatchId]; unsubCur?.(); curBatchId = null; showPage('home'); renderAll();
-};
-$('struk').onclick = () => {
-  const b = batches[curBatchId]; if (!b) return;
-  const st = batchStat(curBatchId, b, allScans.filter(x => x.b !== curBatchId).concat(curScans));
-  const safe = s => String(s ?? '').replace(/[()\\]/g, '\\$1');
-  const lines = ['STOCK.IO', batchName(b), `Cocok:${st.found.length}/${st.man.length} Kurang:${st.miss.length} Lebih:${st.extra.length}`];
-  const stream = 'BT /F1 10 Tf 40 760 Td 16 TL ' + lines.map(l => `(${safe(l)}) Tj T*`).join(' ') + ' ET';
-  const pdf = `%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 4 0 R>>>>/Contents 5 0 R>>endobj\n4 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\n5 0 obj<</Length ${stream.length}>>stream\n${stream}\nendstream endobj\nxref\n0 6\n0000000000 65535 f \ntrailer<</Size 6/Root 1 0 R>>\n%%EOF`;
-  const url = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
-  Object.assign(document.createElement('a'), { href: url, download: `struk_${b.x}_${b.trip}.pdf` }).click();
-  setTimeout(() => URL.revokeObjectURL(url), 3000);
-};
-$('ff').onsubmit = e => {
-  e.preventDefault();
-  const q = norm($('q').value); if (!q) return;
-  const hits = allScans.filter(s => s.r === q);
-  $('res').innerHTML = hits.length ? hits.map(h => `<div class="c"><b>${esc(h.r)}</b> — ${esc(batches[h.b] ? batchName(batches[h.b]) : h.b)}</div>`).join('') : '<div class="c">Tidak ditemukan.</div>';
-};
-function renderRiw() {
-  const done = Object.entries(batches).filter(([id, b]) => isBatchDone(id, b));
-  $('rl').innerHTML = done.map(([id, b]) => `<div class="c">✓ ${esc(batchName(b))}</div>`).join('') || 'Belum ada batch selesai.';
-}
-function renderLap() {
-  const entries = Object.entries(batches);
-  $('lap-body').innerHTML = '<tr><th>Batch</th><th>Manifest</th><th>Cocok</th><th>Kurang</th><th>Lebih</th></tr>' + entries.map(([id, b]) => {
-    const st = batchStat(id, b);
-    return `<tr><td>${esc(batchName(b))}</td><td>${st.man.length}</td><td>${st.found.length}</td><td>${st.miss.length}</td><td>${st.extra.length}</td></tr>`;
-  }).join('');
-}
-function renderAll() { renderDash(); renderList(); renderExBadges(); if (curBatchId) renderScan(); }
+        function openScan(id) {
+            curBatchId = id; unsubCur?.(); showPage('scan'); $('sj-panel').hidden = true; renderScan(); $('s').focus();
+            unsubCur = db.collection('scans').where('b', '==', id).onSnapshot(snap => {
+                curScans = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.t - b.t);
+                renderScan();
+            });
+        }
+        function renderScan() {
+            const b = batches[curBatchId]; if (!b) return;
+            const st = batchStat(curBatchId, b, allScans.filter(x => x.b !== curBatchId).concat(curScans));
+            const grp = groupScans(curScans);
+            const pends = [...grp.values()].flatMap(pendScan);
+            $('stat').innerHTML = `<b>${esc(batchName(b))}</b>` + (st.wait
+                ? `<p class="MENUNGGU">Mode cicil scan aktif. Resi unik: ${grp.size}.</p>`
+                : `<p>Cocok: <b>${st.found.length}/${st.man.length}</b> · Kurang ${st.miss.length} · Lebih ${st.extra.length}</p>`);
+            $('log').innerHTML = '<tr><th>Resi</th><th>Waktu</th><th>Admin</th><th>Status</th><th>Aksi</th></tr>' + (curScans.slice().reverse().map(x => {
+                const status = st.wait ? 'MENUNGGU' : (st.manSet.has(x.r) ? 'MATCH' : 'EXTRA');
+                const label = status === 'MENUNGGU' ? 'Cicil' : (status === 'MATCH' ? 'Sesuai' : 'Lebih');
+                return `<tr class="${status}"><td>${esc(x.r)}</td><td>${tm(x.t)}</td><td>${esc(x.u || '-')}</td><td>${label}</td><td><button type="button" data-rm="${esc(x.id)}" style="background:#dc2626">Hapus</button></td></tr>`;
+            }).join('') || '<tr><td colspan="5">Belum ada scan.</td></tr>');
+            const d = pends[0];
+            $('dup').hidden = !d;
+            if (d) { $('dup').dataset.id = d.id; $('dup').innerHTML = `<b class="DUPLICATE">Scan ganda: ${esc(d.r)}</b> <button type="button" data-d="sama">Paket sama</button> <button type="button" data-d="beda">Paket berbeda</button>`; }
+        }
+        $('f').onsubmit = async e => {
+            e.preventDefault();
+            const r = norm($('s').value); if (!r || !curBatchId) return;
+            $('s').value = '';
+            await db.doc('scans/' + crypto.randomUUID()).set({ b: curBatchId, r, u: me?.name || 'Admin', t: Date.now() });
+            say('Tersimpan: ' + r);
+        };
+        $('log').onclick = async e => { const rm = e.target.closest('[data-rm]')?.dataset.rm; if (rm) await db.doc('scans/' + rm).delete(); };
+        $('dup').onclick = async e => { const d = e.target.dataset.d; if (d) await db.doc('scans/' + $('dup').dataset.id).update({ d, cb: me?.name || 'Admin', ct: Date.now() }); };
+        $('btn-back').onclick = () => showPage('home');
+        $('toggle-sj-panel').onclick = () => {
+            const b = batches[curBatchId]; if (!b) return;
+            $('se-trip').value = b.trip || ''; $('se-arr').value = b.arr || '';
+            $('se-manifest').value = (b.manifest || []).join('\n'); $('se-replace').checked = false;
+            $('sj-panel').hidden = !$('sj-panel').hidden;
+        };
+        $('se-cancel').onclick = () => { $('sj-panel').hidden = true; };
+        $('se-file').onchange = async e => {
+            const files = [...(e.target.files || [])]; if (!files.length) return;
+            const res = await extractFromFiles(files);
+            $('se-manifest').value = [...new Set([...tokens($('se-manifest').value), ...res])].join('\n');
+        };
+        $('sj-panel').onsubmit = async e => {
+            e.preventDefault();
+            const b = batches[curBatchId]; if (!b) return;
+            const incoming = [...new Set(tokens($('se-manifest').value))];
+            const manifest = $('se-replace').checked ? incoming : [...new Set([...(b.manifest || []), ...incoming])];
+            const patch = { trip: $('se-trip').value.trim() || b.trip, arr: $('se-arr').value || b.arr, manifest, sjd: manifest.length > 0, ok: false, editedAt: Date.now() };
+            await db.doc('batches/' + curBatchId).update(patch);
+            Object.assign(batches[curBatchId], patch);
+            $('sj-panel').hidden = true; renderAll(); say('Surat jalan disimpan.');
+        };
+        $('scan-del-btn').onclick = async () => {
+            if (!curBatchId) return;
+            const sc = await db.collection('scans').where('b', '==', curBatchId).get();
+            for (const d of sc.docs) await db.doc('scans/' + d.id).delete();
+            await db.doc('batches/' + curBatchId).delete();
+            delete batches[curBatchId]; unsubCur?.(); curBatchId = null; showPage('home'); renderAll();
+        };
+        $('struk').onclick = () => {
+            const b = batches[curBatchId]; if (!b) return;
+            const st = batchStat(curBatchId, b, allScans.filter(x => x.b !== curBatchId).concat(curScans));
+            const safe = s => String(s ?? '').replace(/[()\\]/g, '\\$1');
+            const lines = ['STOCK.IO', batchName(b), `Cocok:${st.found.length}/${st.man.length} Kurang:${st.miss.length} Lebih:${st.extra.length}`];
+            const stream = 'BT /F1 10 Tf 40 760 Td 16 TL ' + lines.map(l => `(${safe(l)}) Tj T*`).join(' ') + ' ET';
+            const pdf = `%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 4 0 R>>>>/Contents 5 0 R>>endobj\n4 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\n5 0 obj<</Length ${stream.length}>>stream\n${stream}\nendstream endobj\nxref\n0 6\n0000000000 65535 f \ntrailer<</Size 6/Root 1 0 R>>\n%%EOF`;
+            const url = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
+            Object.assign(document.createElement('a'), { href: url, download: `struk_${b.x}_${b.trip}.pdf` }).click();
+            setTimeout(() => URL.revokeObjectURL(url), 3000);
+        };
+        $('ff').onsubmit = e => {
+            e.preventDefault();
+            const q = norm($('q').value); if (!q) return;
+            const hits = allScans.filter(s => s.r === q);
+            $('res').innerHTML = hits.length ? hits.map(h => `<div class="c"><b>${esc(h.r)}</b> — ${esc(batches[h.b] ? batchName(batches[h.b]) : h.b)}</div>`).join('') : '<div class="c">Tidak ditemukan.</div>';
+        };
+        function renderRiw() {
+            const done = Object.entries(batches).filter(([id, b]) => isBatchDone(id, b));
+            $('rl').innerHTML = done.map(([id, b]) => `<div class="c">✓ ${esc(batchName(b))}</div>`).join('') || 'Belum ada batch selesai.';
+        }
+        function renderLap() {
+            const entries = Object.entries(batches);
+            $('lap-body').innerHTML = '<tr><th>Batch</th><th>Manifest</th><th>Cocok</th><th>Kurang</th><th>Lebih</th></tr>' + entries.map(([id, b]) => {
+                const st = batchStat(id, b);
+                return `<tr><td>${esc(batchName(b))}</td><td>${st.man.length}</td><td>${st.found.length}</td><td>${st.miss.length}</td><td>${st.extra.length}</td></tr>`;
+            }).join('');
+        }
+        function renderAll() { renderDash(); renderList(); renderExBadges(); if (curBatchId) renderScan(); }
 
-db.collection('batches').onSnapshot(s => { batches = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); if (me) renderAll(); });
-db.collection('scans').onSnapshot(s => { allScans = s.docs.map(d => ({ id: d.id, ...d.data() })); if (me) renderAll(); });
-db.collection('users').onSnapshot(s => { users = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); syncAuth(); });
-</script>
+        db.collection('batches').onSnapshot(s => { batches = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); if (me) renderAll(); });
+        db.collection('scans').onSnapshot(s => { allScans = s.docs.map(d => ({ id: d.id, ...d.data() })); if (me) renderAll(); });
+        db.collection('users').onSnapshot(s => { users = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); syncAuth(); });
+        if (cloudCfg.bin && cloudCfg.key) pullCloud().catch(() => { });
+    </script>
 </body>
+
 </html>
